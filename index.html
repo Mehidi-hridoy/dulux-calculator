@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dulux Bangladesh Paint & Cost Calculator</title>
+  <meta name="theme-color" content="#003399" />
+  <style>
+    :root {
+      --dulux-blue: #003399;
+      --dulux-dark: #002266;
+      --accent: #00a8e8;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1a2433;
+      --muted: #5a677a;
+      --border: #dce3ee;
+      --success: #0f766e;
+      --success-bg: #e6f7f5;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--dulux-blue), var(--dulux-dark));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--dulux-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: #eef4ff;
+      color: var(--dulux-blue);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--dulux-blue); }
+    .info-box {
+      background: #eef6ff;
+      border: 1px solid #cfe2ff;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #163a70;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    .toggle-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .toggle-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 9px 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .toggle-btn.active {
+      background: var(--dulux-blue);
+      color: #fff;
+      border-color: var(--dulux-blue);
+    }
+    .result-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .result-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .r-title { font-size: 14px; font-weight: 700; }
+    .r-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .r-qty { font-size: 13px; font-weight: 700; color: var(--dulux-blue); text-align: right; }
+    .r-cost { font-size: 12px; color: var(--success); font-weight: 700; text-align: right; margin-top: 2px; }
+    .total-box {
+      background: var(--success-bg);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .total-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .total-grand {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--success);
+      border-top: 1px dashed #5eead4;
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-whatsapp:active { opacity: 0.9; }
+    .note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    @media (max-width: 480px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Dulux Paint & Cost Calculator</h1>
+  <p>Bangladesh Dec 2026 MRP • Conservative (Min Coverage) Formula</p>
+</header>
+
+<div class="container">
+
+  <!-- 1. Building Details -->
+  <div class="card">
+    <h2>1. Building Details <span class="badge">Auto Area</span></h2>
+    <div class="grid-3">
+      <div>
+        <label>Floor Area (sft)</label>
+        <input type="number" id="floorArea" value="1200" min="0" />
+      </div>
+      <div>
+        <label>Total Floors</label>
+        <input type="number" id="floors" value="7" min="1" />
+      </div>
+      <div>
+        <label>Discount (%)</label>
+        <input type="number" id="discount" value="0" min="0" max="50" step="0.5" />
+      </div>
+      <div>
+        <label>Interior Multiplier (×)</label>
+        <input type="number" id="intMult" value="4.0" min="1" step="0.1" />
+      </div>
+      <div>
+        <label>Exterior Factor (×)</label>
+        <input type="number" id="extFactor" value="1.5" min="0.5" step="0.1" />
+      </div>
+      <div>
+        <label>Exterior Deduction (%)</label>
+        <input type="number" id="extDeduct" value="25" min="0" max="60" step="1" />
+      </div>
+    </div>
+    <div class="info-box" id="areaSummary"></div>
+  </div>
+
+  <!-- 2. Interior Setup -->
+  <div class="card">
+    <h2>2. Interior Paint System <span class="badge">Min Coverage</span></h2>
+    <div class="grid">
+      <div>
+        <label>Include WB Interior Sealer?</label>
+        <select id="useIntSealer">
+          <option value="yes">Yes (2,700 sft / 18L drum)</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div>
+        <label>Include Wall Putty?</label>
+        <select id="usePutty">
+          <option value="acrylic">Dulux Acrylic Putty (25 sft/kg)</option>
+          <option value="dulux20">Dulux Putty 20kg (25 sft/kg)</option>
+          <option value="universal20">Universal Putty 20kg (25 sft/kg)</option>
+          <option value="no">No Putty</option>
+        </select>
+      </div>
+      <div>
+        <label>Interior Paint / Distemper</label>
+        <select id="intPaint"></select>
+      </div>
+      <div>
+        <label>Base / Shade</label>
+        <select id="intBase"></select>
+      </div>
+    </div>
+    <div class="note">
+      * WB Interior Sealer: 80–100% water dilution → conservative <b>2,700 sft/drum (150 sft/L)</b>.<br />
+      * Putty coverage set to <b>25 sft/kg</b>. Distemper conservative estimate: <b>60 sft/L (2 coats)</b>.
+    </div>
+  </div>
+
+  <!-- 3. Exterior Setup -->
+  <div class="card">
+    <h2>3. Exterior Paint System <span class="badge">−25% Veranda</span></h2>
+    <div class="grid">
+      <div>
+        <label>Exterior Surface Type</label>
+        <select id="extSurface">
+          <option value="smooth">Smooth Plaster</option>
+          <option value="textured">Textured / Rough</option>
+        </select>
+      </div>
+      <div>
+        <label>Exterior Sealer (1 Coat)</label>
+        <select id="extSealer">
+          <option value="none">None</option>
+          <option value="ext_acrylic" selected>Dulux Exterior Acrylic Sealer</option>
+          <option value="ws_prime">Dulux WS Prime Coat Sealer</option>
+        </select>
+      </div>
+      <div>
+        <label>Exterior Topcoat (2 Coats)</label>
+        <select id="extPaint"></select>
+      </div>
+      <div>
+        <label>Base / Shade</label>
+        <select id="extBase"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Enamel & Waterproofing -->
+  <div class="card">
+    <h2>4. Enamel & Waterproofing <span class="badge">Optional</span></h2>
+    <div class="grid">
+      <div>
+        <label>Enamel Wood/Metal Area (sft)</label>
+        <input type="number" id="enamelArea" value="0" min="0" />
+      </div>
+      <div>
+        <label>Aquatech Roof/Wall Area (sft)</label>
+        <input type="number" id="aquaArea" value="0" min="0" />
+      </div>
+      <div class="full">
+        <label>Aquatech Surface Type</label>
+        <select id="aquaType">
+          <option value="horizontal">Horizontal / Roof (9 sft/L per coat)</option>
+          <option value="vertical">Vertical / Wall (45 sft/L per coat)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. View Mode & Results -->
+  <div class="card">
+    <h2>5. Required Materials & Cost <span class="badge">Dec 2026 MRP</span></h2>
+    <div class="toggle-row" id="modeToggle">
+      <button type="button" class="toggle-btn active" data-mode="smart">Smart Mix</button>
+      <button type="button" class="toggle-btn" data-mode="drum">18L Drums</button>
+      <button type="button" class="toggle-btn" data-mode="gallon">3.64L Gal</button>
+      <button type="button" class="toggle-btn" data-mode="liter">Exact L / kg</button>
+    </div>
+
+    <div id="resultsList"></div>
+
+    <div class="total-box">
+      <div class="total-line"><span>Gross Total (MRP)</span><span id="grossTotal">Tk 0</span></div>
+      <div class="total-line"><span>Discount (<span id="discLbl">0</span>%)</span><span id="discTotal">- Tk 0</span></div>
+      <div class="total-grand"><span>Net Estimated Total</span><span id="netTotal">Tk 0</span></div>
+    </div>
+
+    <button type="button" class="btn-whatsapp" id="copyBtn">📋 Copy Full Estimate for WhatsApp</button>
+  </div>
+
+</div>
+
+<script>
+  // December 2026 MRP & Conservative (Minimum) Coverage Database
+  const DB = {
+    intSealer: {
+      name: "Dulux WB Interior Sealer",
+      cov: 150, // 2,700 sft / 18 L drum (min of 2,700-3,000)
+      prices: { p091: 323.70, p364: 1186.90, p18: 5395.00 }
+    },
+    putty: {
+      acrylic: { name: "Dulux Acrylic Wall Putty", cov: 25, bag25: 2815.00, bag5: 640.00 },
+      dulux20: { name: "Dulux Putty (20 kg)", cov: 25, bag20: 2090.00 },
+      universal20: { name: "Universal Putty (20 kg)", cov: 25, bag20: 1850.00 }
+    },
+    intPaints: {
+      diamond_glo: {
+        name: "Dulux VT Diamond Glo", cov: 110,
+        bases: {
+          "White": { p091: 1131.03, p364: 4121.55, p18: 19170.00 },
+          "90 Base": { p091: 1044.30, p364: 3805.50, p18: 17700.00 },
+          "92 Base": { p091: 1003.00, p364: 3655.00, p18: 17000.00 },
+          "94 Base": { p091: 883.82, p364: 3220.70, p18: 14980.00 },
+          "96 Base": { p091: 849.01, p364: 3093.85, p18: 14390.00 },
+          "97 Base": { p091: 792.08, p364: 2886.38, p18: 13425.00 }
+        }
+      },
+      pearl_glo: {
+        name: "Dulux VT Pearl Glo", cov: 110,
+        bases: {
+          "White": { p091: 890.00, p364: 3150.00, p18: 12545.00 },
+          "90 Base": { p091: 890.00, p364: 3150.00, p18: 12360.00 },
+          "92 Base": { p091: 890.00, p364: 3150.00, p18: 12360.00 },
+          "95 Base": { p091: 690.00, p364: 2350.00, p18: 9240.00 },
+          "96 Base": { p091: 0, p364: 3300.00, p18: 13250.00 }
+        }
+      },
+      super_cover: {
+        name: "Dulux SuperCover Ultra", cov: 120,
+        bases: {
+          "White": { p091: 486.75, p364: 1773.75, p18: 8250.00 },
+          "90 Base": { p091: 460.20, p364: 1677.00, p18: 7800.00 },
+          "92 Base": { p091: 451.35, p364: 1644.75, p18: 7650.00 },
+          "94 Base": { p091: 365.80, p364: 1333.00, p18: 6200.00 },
+          "95 Base": { p091: 407.10, p364: 1483.50, p18: 6900.00 },
+          "96 Base": { p091: 517.43, p364: 1885.55, p18: 8770.00 }
+        }
+      },
+      promise_int: {
+        name: "Dulux Promise Interior", cov: 90,
+        bases: {
+          "White": { p091: 400.61, p364: 1459.85, p18: 6790.00 },
+          "90 Base": { p091: 364.33, p364: 1327.63, p18: 6175.00 },
+          "92 Base": { p091: 341.02, p364: 1242.70, p18: 5780.00 }
+        }
+      },
+      smart_choice: {
+        name: "Dulux Promise SmartChoice Interior", cov: 80,
+        bases: {
+          "White": { p091: 359.90, p364: 1311.50, p18: 6100.00 },
+          "90 Base": { p091: 340.43, p364: 1240.55, p18: 5770.00 }
+        }
+      },
+      distemper: {
+        name: "ICI Duwel Distemper", cov: 60,
+        bases: {
+          "Standard": { p091: 0, p364: 690.00, p18: 3280.00 }
+        }
+      }
+    },
+    extSealers: {
+      ext_acrylic: {
+        name: "Dulux Exterior Acrylic Sealer",
+        covSmooth: 95, covTextured: 85,
+        prices: { p091: 360.00, p364: 1345.00, p18: 6210.00 }
+      },
+      ws_prime: {
+        name: "Dulux WS Prime Coat Acrylic Sealer",
+        covSmooth: 125, covTextured: 100,
+        prices: { p091: 551.41, p364: 1595.00, p18: 7250.00 }
+      }
+    },
+    extPaints: {
+      ws_max: {
+        name: "Dulux Weathershield Max", covSmooth: 65, covTextured: 45,
+        bases: {
+          "White": { p091: 1152.45, p364: 4215.80, p18: 19700.00 },
+          "90 Base": { p091: 1058.85, p364: 3873.40, p18: 18100.00 },
+          "92 Base": { p091: 1058.85, p364: 3873.40, p18: 18100.00 },
+          "94 Base": { p091: 966.42, p364: 3535.28, p18: 16520.00 },
+          "95 Base": { p091: 866.97, p364: 3171.48, p18: 14820.00 },
+          "98 Base": { p091: 1057.10, p364: 3866.98, p18: 18070.00 }
+        }
+      },
+      ws_protect: {
+        name: "Dulux Weathershield Protect", covSmooth: 60, covTextured: 40,
+        bases: {
+          "White": { p091: 796.50, p364: 2902.50, p18: 13500.00 },
+          "90 Base": { p091: 706.23, p364: 2573.55, p18: 11970.00 },
+          "92 Base": { p091: 633.07, p364: 2306.95, p18: 10730.00 },
+          "94 Base": { p091: 535.13, p364: 1950.05, p18: 9070.00 },
+          "95 Base": { p091: 524.51, p364: 1911.35, p18: 8890.00 },
+          "96 Base": { p091: 541.03, p364: 1971.55, p18: 9170.00 },
+          "97 Base": { p091: 476.13, p364: 1735.05, p18: 8070.00 },
+          "98 Base": { p091: 659.62, p364: 2403.70, p18: 11180.00 }
+        }
+      },
+      promise_ext: {
+        name: "Dulux Promise Exterior", covSmooth: 55, covTextured: 35,
+        bases: {
+          "White": { p091: 495.00, p364: 1815.00, p18: 8250.00 },
+          "90 Base": { p091: 441.00, p364: 1617.00, p18: 7350.00 },
+          "92 Base": { p091: 449.40, p364: 1647.80, p18: 7490.00 },
+          "94 Base": { p091: 402.00, p364: 1474.00, p18: 6700.00 }
+        }
+      }
+    },
+    enamel: {
+      name: "Dulux Gloss Enamel", cov: 95,
+      prices: { p0455: 340.00, p091: 640.00, p364: 2315.00, p18: 11230.00 }
+    },
+    aquatech: {
+      name: "Dulux Aquatech Damp Protect 2in1",
+      covHorizontal: 9, covVertical: 45,
+      prices: { p091: 681.45, p364: 2541.00, p18: 11550.00 }
+    }
+  };
+
+  let viewMode = "smart";
+  let lastWhatsAppText = "";
+
+  const fmtTk = n => "Tk " + Math.round(n).toLocaleString("en-IN");
+
+  function packLiquid(liters, prices, mode) {
+    if (liters <= 0) return { label: "0 L", cost: 0 };
+    if (mode === "drum") {
+      const d = Math.ceil(liters / 18);
+      return { label: `${d} Drum${d > 1 ? "s" : ""} (18L) • exact ${(liters/18).toFixed(2)}`, cost: d * prices.p18 };
+    }
+    if (mode === "gallon") {
+      const g = Math.ceil(liters / 3.64);
+      return { label: `${g} Gallon${g > 1 ? "s" : ""} (3.64L) • exact ${(liters/3.64).toFixed(2)}`, cost: g * prices.p364 };
+    }
+    if (mode === "liter") {
+      const unitPrice = prices.p18 / 18;
+      return { label: `${liters.toFixed(1)} L`, cost: liters * unitPrice };
+    }
+    // Smart mix
+    let rem = liters;
+    const d = Math.floor(rem / 18); rem -= d * 18;
+    let g = Math.floor(rem / 3.64); rem -= g * 3.64;
+    let l091 = 0;
+    if (prices.p091 > 0) {
+      l091 = Math.ceil(rem / 0.91);
+      if (l091 >= 4) { g += 1; l091 = 0; }
+    } else if (rem > 0.05) {
+      g += 1;
+    }
+    const parts = [];
+    if (d > 0) parts.push(`${d}D`);
+    if (g > 0) parts.push(`${g}G`);
+    if (l091 > 0) parts.push(`${l091}×0.91L`);
+    const cost = d * prices.p18 + g * prices.p364 + l091 * (prices.p091 || 0);
+    return { label: parts.join(" + ") || "1×0.91L", cost };
+  }
+
+  function packPutty(kg, puttyObj, mode) {
+    if (kg <= 0) return { label: "0 kg", cost: 0 };
+    if (puttyObj.bag25) {
+      if (mode === "liter") {
+        return { label: `${kg.toFixed(1)} kg`, cost: kg * (puttyObj.bag25 / 25) };
+      }
+      const b25 = Math.floor(kg / 25);
+      const b5 = Math.ceil((kg % 25) / 5);
+      const parts = [];
+      if (b25 > 0) parts.push(`${b25}×25kg`);
+      if (b5 > 0) parts.push(`${b5}×5kg`);
+      return { label: parts.join(" + "), cost: b25 * puttyObj.bag25 + b5 * puttyObj.bag5 };
+    } else {
+      if (mode === "liter") {
+        return { label: `${kg.toFixed(1)} kg`, cost: kg * (puttyObj.bag20 / 20) };
+      }
+      const b20 = Math.ceil(kg / 20);
+      return { label: `${b20}×20kg bag${b20 > 1 ? "s" : ""}`, cost: b20 * puttyObj.bag20 };
+    }
+  }
+
+  function populateDropdowns() {
+    const intPaintEl = document.getElementById("intPaint");
+    intPaintEl.innerHTML = Object.entries(DB.intPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
+    intPaintEl.value = "promise_int";
+
+    const extPaintEl = document.getElementById("extPaint");
+    extPaintEl.innerHTML = Object.entries(DB.extPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
+    extPaintEl.value = "ws_protect";
+
+    updateBases();
+  }
+
+  function updateBases() {
+    const intKey = document.getElementById("intPaint").value;
+    const intBaseEl = document.getElementById("intBase");
+    intBaseEl.innerHTML = Object.keys(DB.intPaints[intKey].bases).map(b => `<option value="${b}">${b}</option>`).join("");
+
+    const extKey = document.getElementById("extPaint").value;
+    const extBaseEl = document.getElementById("extBase");
+    extBaseEl.innerHTML = Object.keys(DB.extPaints[extKey].bases).map(b => `<option value="${b}">${b}</option>`).join("");
+  }
+
+  function calculate() {
+    const floorArea = parseFloat(document.getElementById("floorArea").value) || 0;
+    const floors = parseFloat(document.getElementById("floors").value) || 0;
+    const intMult = parseFloat(document.getElementById("intMult").value) || 4.0;
+    const extFactor = parseFloat(document.getElementById("extFactor").value) || 1.5;
+    const extDeduct = parseFloat(document.getElementById("extDeduct").value) || 25;
+    const discount = parseFloat(document.getElementById("discount").value) || 0;
+
+    const intArea = floorArea * floors * intMult;
+    const extGross = floorArea * extFactor * floors;
+    const extArea = extGross * (1 - extDeduct / 100);
+
+    document.getElementById("areaSummary").innerHTML =
+      `<b>Interior Paintable Area:</b> ${intArea.toLocaleString()} sft &nbsp;|&nbsp; ` +
+      `<b>Exterior Net Area:</b> ${extArea.toLocaleString()} sft <span style="opacity:.8">(${extGross.toLocaleString()} − ${extDeduct}%)</span>`;
+
+    const items = [];
+
+    // Interior Sealer
+    if (document.getElementById("useIntSealer").value === "yes" && intArea > 0) {
+      const L = intArea / DB.intSealer.cov;
+      const p = packLiquid(L, DB.intSealer.prices, viewMode);
+      items.push({ title: DB.intSealer.name, sub: `Interior • 150 sft/L (2,700 sft/drum)`, qty: p.label, cost: p.cost });
+    }
+
+    // Putty
+    const puttyKey = document.getElementById("usePutty").value;
+    if (puttyKey !== "no" && intArea > 0) {
+      const po = DB.putty[puttyKey];
+      const kg = intArea / po.cov;
+      const p = packPutty(kg, po, viewMode);
+      items.push({ title: po.name, sub: `Interior • 25 sft/kg (${kg.toFixed(0)} kg)`, qty: p.label, cost: p.cost });
+    }
+
+    // Interior Topcoat / Distemper
+    const intKey = document.getElementById("intPaint").value;
+    const intBase = document.getElementById("intBase").value;
+    if (intArea > 0 && DB.intPaints[intKey].bases[intBase]) {
+      const ip = DB.intPaints[intKey];
+      const L = intArea / ip.cov;
+      const p = packLiquid(L, ip.bases[intBase], viewMode);
+      items.push({ title: `${ip.name} (${intBase})`, sub: `Interior • ${ip.cov} sft/L (2 coats)`, qty: p.label, cost: p.cost });
+    }
+
+    // Exterior Sealer
+    const extSurf = document.getElementById("extSurface").value;
+    const extSealerKey = document.getElementById("extSealer").value;
+    if (extSealerKey !== "none" && extArea > 0) {
+      const es = DB.extSealers[extSealerKey];
+      const cov = extSurf === "smooth" ? es.covSmooth : es.covTextured;
+      const L = extArea / cov;
+      const p = packLiquid(L, es.prices, viewMode);
+      items.push({ title: es.name, sub: `Exterior (${extSurf}) • ${cov} sft/L`, qty: p.label, cost: p.cost });
+    }
+
+    // Exterior Topcoat
+    const extKey = document.getElementById("extPaint").value;
+    const extBase = document.getElementById("extBase").value;
+    if (extArea > 0 && DB.extPaints[extKey].bases[extBase]) {
+      const ep = DB.extPaints[extKey];
+      const cov = extSurf === "smooth" ? ep.covSmooth : ep.covTextured;
+      const L = extArea / cov;
+      const p = packLiquid(L, ep.bases[extBase], viewMode);
+      items.push({ title: `${ep.name} (${extBase})`, sub: `Exterior (${extSurf}) • ${cov} sft/L`, qty: p.label, cost: p.cost });
+    }
+
+    // Enamel
+    const enamelArea = parseFloat(document.getElementById("enamelArea").value) || 0;
+    if (enamelArea > 0) {
+      const L = enamelArea / DB.enamel.cov;
+      const p = packLiquid(L, DB.enamel.prices, viewMode);
+      items.push({ title: DB.enamel.name, sub: `Wood/Metal • 95 sft/L (2 coats)`, qty: p.label, cost: p.cost });
+    }
+
+    // Aquatech
+    const aquaArea = parseFloat(document.getElementById("aquaArea").value) || 0;
+    if (aquaArea > 0) {
+      const atype = document.getElementById("aquaType").value;
+      const cov = atype === "horizontal" ? DB.aquatech.covHorizontal : DB.aquatech.covVertical;
+      const L = aquaArea / cov;
+      const p = packLiquid(L, DB.aquatech.prices, viewMode);
+      items.push({ title: DB.aquatech.name, sub: `Waterproofing (${atype}) • ${cov} sft/L`, qty: p.label, cost: p.cost });
+    }
+
+    let gross = 0;
+    document.getElementById("resultsList").innerHTML = items.map(it => {
+      gross += it.cost;
+      return `
+        <div class="result-item">
+          <div>
+            <div class="r-title">${it.title}</div>
+            <div class="r-sub">${it.sub}</div>
+          </div>
+          <div>
+            <div class="r-qty">${it.qty}</div>
+            <div class="r-cost">${fmtTk(it.cost)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const discAmt = gross * (discount / 100);
+    const net = gross - discAmt;
+    document.getElementById("grossTotal").textContent = fmtTk(gross);
+    document.getElementById("discLbl").textContent = discount;
+    document.getElementById("discTotal").textContent = "- " + fmtTk(discAmt);
+    document.getElementById("netTotal").textContent = fmtTk(net);
+
+    lastWhatsAppText =
+      `*Dulux Paint Estimate (Dec 2026 MRP)*\n` +
+      `Building: ${floorArea} sft × ${floors} floors\n` +
+      `Interior Area: ${intArea.toLocaleString()} sft | Exterior Net: ${extArea.toLocaleString()} sft\n` +
+      `View: ${viewMode.toUpperCase()}\n\n` +
+      items.map(i => `• ${i.title}: ${i.qty} (${fmtTk(i.cost)})`).join("\n") +
+      `\n\nGross MRP: ${fmtTk(gross)}\nDiscount (${discount}%): -${fmtTk(discAmt)}\n*Net Total: ${fmtTk(net)}*`;
+  }
+
+  document.getElementById("intPaint").addEventListener("change", () => { updateBases(); calculate(); });
+  document.getElementById("extPaint").addEventListener("change", () => { updateBases(); calculate(); });
+  document.querySelectorAll("input, select").forEach(el => {
+    if (el.id !== "intPaint" && el.id !== "extPaint") el.addEventListener("input", calculate);
+  });
+
+  document.querySelectorAll("#modeToggle .toggle-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#modeToggle .toggle-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      viewMode = btn.dataset.mode;
+      calculate();
+    });
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", () => {
+    navigator.clipboard.writeText(lastWhatsAppText).then(() => {
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "✅ Copied! Paste in WhatsApp";
+      setTimeout(() => btn.textContent = "📋 Copy Full Estimate for WhatsApp", 2200);
+    });
+  });
+
+  populateDropdowns();
+  calculate();
+</script>
+
+</body>
+</html>
