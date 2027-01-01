@@ -9,7 +9,6 @@
     :root {
       --dulux-blue: #003399;
       --dulux-dark: #002266;
-      --accent: #00a8e8;
       --bg: #f3f6fb;
       --card: #ffffff;
       --text: #1a2433;
@@ -31,7 +30,7 @@
     }
     header h1 { margin: 0; font-size: 18px; font-weight: 700; }
     header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
-    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .container { max-width: 740px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -69,7 +68,6 @@
       background: #fff;
       color: var(--text);
     }
-    input:focus, select:focus { outline: none; border-color: var(--dulux-blue); }
     .info-box {
       background: #eef6ff;
       border: 1px solid #cfe2ff;
@@ -78,7 +76,7 @@
       font-size: 12px;
       color: #163a70;
       margin-top: 8px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .toggle-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .toggle-btn {
@@ -92,13 +90,8 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      text-align: center;
     }
-    .toggle-btn.active {
-      background: var(--dulux-blue);
-      color: #fff;
-      border-color: var(--dulux-blue);
-    }
+    .toggle-btn.active { background: var(--dulux-blue); color: #fff; border-color: var(--dulux-blue); }
     .hidden { display: none !important; }
     .result-item {
       border-bottom: 1px solid var(--border);
@@ -111,6 +104,7 @@
     .result-item:last-child { border-bottom: none; padding-bottom: 2px; }
     .r-title { font-size: 14px; font-weight: 700; }
     .r-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .r-remark { font-size: 11px; color: #003399; background: #eef4ff; display: inline-block; padding: 2px 6px; border-radius: 6px; margin-top: 4px; }
     .r-qty { font-size: 13px; font-weight: 700; color: var(--dulux-blue); text-align: right; }
     .r-cost { font-size: 12px; color: var(--success); font-weight: 700; text-align: right; margin-top: 2px; }
     .total-box {
@@ -122,48 +116,31 @@
     }
     .total-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
     .total-grand {
-      display: flex;
-      justify-content: space-between;
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--success);
-      border-top: 1px dashed #5eead4;
-      padding-top: 6px;
-      margin-top: 6px;
+      display: flex; justify-content: space-between; font-size: 17px; font-weight: 800;
+      color: var(--success); border-top: 1px dashed #5eead4; padding-top: 6px; margin-top: 6px;
     }
     .btn-whatsapp {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: #16a34a;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 10px;
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: #16a34a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
-    .btn-whatsapp:active { opacity: 0.9; }
-    .note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .sync-status { font-size: 11px; color: #dbeafe; margin-top: 4px; }
     .empty-state { text-align: center; padding: 18px 8px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 480px) {
-      .grid-3 { grid-template-columns: 1fr 1fr; }
-    }
+    @media (max-width: 480px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
 
 <header>
   <h1>Dulux Paint & Cost Calculator</h1>
-  <p>Bangladesh Dec 2026 MRP • Dynamic Selection & Min Coverage</p>
+  <p>Live Google Sheet Database • Dec 2026 MRP • Min Coverage</p>
+  <div class="sync-status" id="syncStatus">Loading live product database...</div>
 </header>
 
 <div class="container">
 
-  <!-- 1. Building Details & Scope -->
+  <!-- 1. Building Details -->
   <div class="card">
     <h2>1. Building Details <span class="badge">Auto Area</span></h2>
-
     <label>What do you want to calculate?</label>
     <div class="toggle-row" id="scopeToggle">
       <button type="button" class="toggle-btn active" data-scope="both">Both (Int + Ext)</button>
@@ -171,8 +148,7 @@
       <button type="button" class="toggle-btn" data-scope="exterior">Exterior Only</button>
     </div>
 
-
-<div class="grid-3">
+    <div class="grid-3">
       <div>
         <label>Units per Floor</label>
         <input type="number" id="unitsPerFloor" value="3" min="1" />
@@ -202,8 +178,6 @@
         <input type="number" id="extDeduct" value="25" min="0" max="60" step="1" />
       </div>
     </div>
-
-
     <div class="info-box" id="areaSummary"></div>
   </div>
 
@@ -212,33 +186,21 @@
     <h2>2. Interior Paint System <span class="badge">Min Coverage</span></h2>
     <div class="grid">
       <div>
-        <label>WB Interior Sealer</label>
-        <select id="useIntSealer">
-          <option value="yes">Yes (2,700 sft / 18L drum)</option>
-          <option value="no">No / Skip Sealer</option>
-        </select>
+        <label>Interior Sealer</label>
+        <select id="intSealer"></select>
       </div>
       <div>
-        <label>Wall Putty</label>
-        <select id="usePutty">
-          <option value="acrylic">Dulux Acrylic Putty (25 sft/kg)</option>
-          <option value="dulux20">Dulux Putty 20kg (25 sft/kg)</option>
-          <option value="universal20">Universal Putty 20kg (25 sft/kg)</option>
-          <option value="no">No / Skip Putty</option>
-        </select>
+        <label>Interior Wall Putty</label>
+        <select id="puttySelect"></select>
       </div>
       <div>
-        <label>Interior Main Paint / Distemper</label>
+        <label>Interior Paint / Distemper</label>
         <select id="intPaint"></select>
       </div>
       <div id="intBaseWrap">
         <label>Base / Shade</label>
         <select id="intBase"></select>
       </div>
-    </div>
-    <div class="note">
-      * Tip: Set any item to <b>No / Skip</b> to calculate only Sealer, only Putty, or only Main Paint.<br />
-      * WB Interior Sealer: 80–100% water dilution → conservative <b>2,700 sft/drum (150 sft/L)</b>.
     </div>
   </div>
 
@@ -254,12 +216,8 @@
         </select>
       </div>
       <div>
-        <label>Exterior Sealer (1 Coat)</label>
-        <select id="extSealer">
-          <option value="none">No / Skip Sealer</option>
-          <option value="ext_acrylic" selected>Dulux Exterior Acrylic Sealer</option>
-          <option value="ws_prime">Dulux WS Prime Coat Sealer</option>
-        </select>
+        <label>Exterior Sealer / Damp Sealer</label>
+        <select id="extSealer"></select>
       </div>
       <div>
         <label>Exterior Topcoat (2 Coats)</label>
@@ -274,29 +232,26 @@
 
   <!-- 4. Enamel & Waterproofing -->
   <div class="card">
-    <h2>4. Enamel & Waterproofing <span class="badge">Optional</span></h2>
+    <h2>4. Enamel & Aquatech (Damp Chemical) <span class="badge">Optional</span></h2>
     <div class="grid">
       <div>
         <label>Enamel Wood/Metal Area (sft)</label>
         <input type="number" id="enamelArea" value="0" min="0" />
       </div>
       <div>
-        <label>Aquatech Roof/Wall Area (sft)</label>
-        <input type="number" id="aquaArea" value="0" min="0" />
+        <label>Aquatech Roof Area (sft — 3 Coats)</label>
+        <input type="number" id="aquaRoofArea" value="0" min="0" />
       </div>
       <div class="full">
-        <label>Aquatech Surface Type</label>
-        <select id="aquaType">
-          <option value="horizontal">Horizontal / Roof (9 sft/L per coat)</option>
-          <option value="vertical">Vertical / Wall (45 sft/L per coat)</option>
-        </select>
+        <label>Aquatech Wall Area (sft — 2 Coats)</label>
+        <input type="number" id="aquaWallArea" value="0" min="0" />
       </div>
     </div>
   </div>
 
-  <!-- 5. View Mode & Results -->
+  <!-- 5. Results -->
   <div class="card">
-    <h2>5. Required Materials & Cost <span class="badge">Dec 2026 MRP</span></h2>
+    <h2>5. Required Materials & Cost <span class="badge">Live MRP</span></h2>
     <div class="toggle-row" id="modeToggle">
       <button type="button" class="toggle-btn active" data-mode="smart">Smart Mix</button>
       <button type="button" class="toggle-btn" data-mode="drum">18L Drums</button>
@@ -318,42 +273,35 @@
 </div>
 
 <script>
-
-
-  // Paste your published Google Sheet CSV URL here:
-  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pub?gid=304509683&single=true&output=csv";
+  // Paste your Published Google Sheet CSV link here:
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pubhtml?gid=304509683&single=true";
 
   let DB = {
-    intSealer: {},
-    putty: {},
-    intPaints: {},
-    extSealers: {},
-    extPaints: {},
-    enamel: null,
-    aquatech: null
+    intSealers: {}, putty: {}, intPaints: {},
+    extSealers: {}, extPaints: {}, enamel: null, aquatech: null
   };
+  let scope = "both";
+  let viewMode = "smart";
+  let lastWhatsAppText = "";
 
-  // Simple CSV parser (handles commas inside quotes cleanly)
+  const fmtTk = n => "Tk " + Math.round(n).toLocaleString("en-IN");
+
   function parseCSV(csvText) {
     const lines = csvText.trim().split(/\r?\n/);
     const headers = lines[0].split(",").map(h => h.trim());
     return lines.slice(1).map(line => {
       const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
       const obj = {};
-      headers.forEach((h, i) => {
-        obj[h] = (values[i] || "").replace(/^"|"$/g, "").trim();
-      });
+      headers.forEach((h, i) => obj[h] = (values[i] || "").replace(/^"|"$/g, "").trim());
       return obj;
     });
   }
 
-  // Converts Sheet rows into the dynamic DB structure
   function buildDBFromRows(rows) {
     const nextDB = {
-      intSealer: {}, putty: {}, intPaints: {},
+      intSealers: {}, putty: {}, intPaints: {},
       extSealers: {}, extPaints: {}, enamel: null, aquatech: null
     };
-
     rows.forEach(r => {
       const cat = (r.Category || "").toLowerCase();
       const name = r.ProductName;
@@ -363,6 +311,7 @@
       const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
       const covS = parseFloat(r.CovSmooth) || 0;
       const covT = parseFloat(r.CovTextured) || covS;
+      const remark = r.Remark || "";
       const prices = {
         p0455: parseFloat(r.Price0455) || 0,
         p091: parseFloat(r.Price091) || 0,
@@ -371,161 +320,122 @@
       };
 
       if (cat === "int_sealer") {
-        nextDB.intSealer[key] = { name, cov: covS, prices };
+        nextDB.intSealers[key] = { name, cov: covS, prices, remark };
       } else if (cat === "putty") {
         nextDB.putty[key] = {
-          name, cov: covS,
+          name, cov: covS, remark,
           bag25: parseFloat(r.Bag25) || 0,
           bag20: parseFloat(r.Bag20) || 0,
           bag5: parseFloat(r.Bag5) || 0
         };
       } else if (cat === "int_paint") {
-        if (!nextDB.intPaints[key]) {
-          nextDB.intPaints[key] = { name, cov: covS, bases: {} };
-        }
+        if (!nextDB.intPaints[key]) nextDB.intPaints[key] = { name, cov: covS, remark, bases: {} };
         nextDB.intPaints[key].bases[base] = prices;
       } else if (cat === "ext_sealer") {
-        nextDB.extSealers[key] = { name, covSmooth: covS, covTextured: covT, prices };
+        nextDB.extSealers[key] = { name, covSmooth: covS, covTextured: covT, prices, remark };
       } else if (cat === "ext_paint") {
-        if (!nextDB.extPaints[key]) {
-          nextDB.extPaints[key] = { name, covSmooth: covS, covTextured: covT, bases: {} };
-        }
+        if (!nextDB.extPaints[key]) nextDB.extPaints[key] = { name, covSmooth: covS, covTextured: covT, remark, bases: {} };
         nextDB.extPaints[key].bases[base] = prices;
       } else if (cat === "enamel") {
-        nextDB.enamel = { name, cov: covS, prices };
+        nextDB.enamel = { name, cov: covS, prices, remark };
       } else if (cat === "aquatech") {
-        nextDB.aquatech = { name, covHorizontal: covS, covVertical: covT, prices };
+        nextDB.aquatech = { name, covRoofPerCoat: covS, covWallPerCoat: covT, prices, remark };
       }
     });
-
     return nextDB;
   }
-
-  // Fetch live data on page load
-  async function loadSheetDatabase() {
-    try {
-      const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`); // bypasses browser cache
-      const text = await res.text();
-      localStorage.setItem("dulux_sheet_cache", text);
-      DB = buildDBFromRows(parseCSV(text));
-    } catch (err) {
-      console.warn("Live fetch failed, using cached Sheet data.", err);
-      const cached = localStorage.getItem("dulux_sheet_cache");
-      if (cached) DB = buildDBFromRows(parseCSV(cached));
-    }
-    populateDropdowns();
-    applyScopeUI();
-    calculate();
-  }
-
-  // Call this at the bottom of your <script> instead of populateDropdowns()
-  loadSheetDatabase();
-
-
-  let scope = "both";
-  let viewMode = "smart";
-  let lastWhatsAppText = "";
-
-  const fmtTk = n => "Tk " + Math.round(n).toLocaleString("en-IN");
 
   function packLiquid(liters, prices, mode) {
     if (liters <= 0) return { label: "0 L", cost: 0 };
     if (mode === "drum") {
       const d = Math.ceil(liters / 18);
-      return { label: `${d} Drum${d > 1 ? "s" : ""} (18L) • exact ${(liters/18).toFixed(2)}`, cost: d * prices.p18 };
+      return { label: `${d} Drum${d > 1 ? "s" : ""} (18L) • exact ${(liters/18).toFixed(2)}`, cost: d * (prices.p18 || prices.p364 * 5) };
     }
     if (mode === "gallon") {
       const g = Math.ceil(liters / 3.64);
-      return { label: `${g} Gallon${g > 1 ? "s" : ""} (3.64L) • exact ${(liters/3.64).toFixed(2)}`, cost: g * prices.p364 };
+      return { label: `${g} Gallon${g > 1 ? "s" : ""} (3.64L) • exact ${(liters/3.64).toFixed(2)}`, cost: g * (prices.p364 || prices.p091 * 4) };
     }
     if (mode === "liter") {
-      const unitPrice = prices.p18 / 18;
+      const unitPrice = prices.p18 > 0 ? prices.p18 / 18 : (prices.p364 > 0 ? prices.p364 / 3.64 : prices.p091 / 0.91);
       return { label: `${liters.toFixed(1)} L`, cost: liters * unitPrice };
     }
     let rem = liters;
-    const d = Math.floor(rem / 18); rem -= d * 18;
-    let g = Math.floor(rem / 3.64); rem -= g * 3.64;
+    const d = prices.p18 > 0 ? Math.floor(rem / 18) : 0; rem -= d * 18;
+    let g = prices.p364 > 0 ? Math.floor(rem / 3.64) : 0; rem -= g * 3.64;
     let l091 = 0;
     if (prices.p091 > 0) {
       l091 = Math.ceil(rem / 0.91);
-      if (l091 >= 4) { g += 1; l091 = 0; }
-    } else if (rem > 0.05) {
-      g += 1;
-    }
+      if (l091 >= 4 && prices.p364 > 0) { g += 1; l091 = 0; }
+    } else if (rem > 0.05 && prices.p364 > 0) { g += 1; }
     const parts = [];
     if (d > 0) parts.push(`${d}D`);
     if (g > 0) parts.push(`${g}G`);
     if (l091 > 0) parts.push(`${l091}×0.91L`);
-    const cost = d * prices.p18 + g * prices.p364 + l091 * (prices.p091 || 0);
+    const cost = d * prices.p18 + g * prices.p364 + l091 * prices.p091;
     return { label: parts.join(" + ") || "1×0.91L", cost };
   }
 
-  function packPutty(kg, puttyObj, mode) {
+  function packPutty(kg, po, mode) {
     if (kg <= 0) return { label: "0 kg", cost: 0 };
-    if (puttyObj.bag25) {
-      if (mode === "liter") {
-        return { label: `${kg.toFixed(1)} kg`, cost: kg * (puttyObj.bag25 / 25) };
-      }
+    if (po.bag25 > 0) {
+      if (mode === "liter") return { label: `${kg.toFixed(1)} kg`, cost: kg * (po.bag25 / 25) };
       const b25 = Math.floor(kg / 25);
       const b5 = Math.ceil((kg % 25) / 5);
       const parts = [];
       if (b25 > 0) parts.push(`${b25}×25kg`);
       if (b5 > 0) parts.push(`${b5}×5kg`);
-      return { label: parts.join(" + "), cost: b25 * puttyObj.bag25 + b5 * puttyObj.bag5 };
-    } else {
-      if (mode === "liter") {
-        return { label: `${kg.toFixed(1)} kg`, cost: kg * (puttyObj.bag20 / 20) };
-      }
-      const b20 = Math.ceil(kg / 20);
-      return { label: `${b20}×20kg bag${b20 > 1 ? "s" : ""}`, cost: b20 * puttyObj.bag20 };
+      return { label: parts.join(" + "), cost: b25 * po.bag25 + b5 * po.bag5 };
     }
+    if (mode === "liter") return { label: `${kg.toFixed(1)} kg`, cost: kg * (po.bag20 / 20) };
+    const b20 = Math.ceil(kg / 20);
+    return { label: `${b20}×20kg bag${b20 > 1 ? "s" : ""}`, cost: b20 * po.bag20 };
   }
 
   function populateDropdowns() {
-    const intPaintEl = document.getElementById("intPaint");
-    intPaintEl.innerHTML =
+    document.getElementById("intSealer").innerHTML =
+      `<option value="none">No / Skip Sealer</option>` +
+      Object.entries(DB.intSealers).map(([k, v]) => `<option value="${k}" selected>${v.name}</option>`).join("");
+
+    document.getElementById("puttySelect").innerHTML =
+      `<option value="none">No / Skip Putty</option>` +
+      Object.entries(DB.putty).map(([k, v], idx) => `<option value="${k}" ${idx === 0 ? "selected" : ""}>${v.name}</option>`).join("");
+
+    document.getElementById("intPaint").innerHTML =
       `<option value="none">No / Skip Main Paint</option>` +
       Object.entries(DB.intPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
-    intPaintEl.value = "promise_int";
+    if (DB.intPaints.dulux_promise_interior) document.getElementById("intPaint").value = "dulux_promise_interior";
 
-    const extPaintEl = document.getElementById("extPaint");
-    extPaintEl.innerHTML =
+    document.getElementById("extSealer").innerHTML =
+      `<option value="none">No / Skip Sealer</option>` +
+      Object.entries(DB.extSealers).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
+
+    document.getElementById("extPaint").innerHTML =
       `<option value="none">No / Skip Topcoat</option>` +
       Object.entries(DB.extPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
-    extPaintEl.value = "ws_protect";
+    if (DB.extPaints.dulux_ws_protect) document.getElementById("extPaint").value = "dulux_ws_protect";
 
     updateBases();
   }
 
   function updateBases() {
     const intKey = document.getElementById("intPaint").value;
-    const intBaseWrap = document.getElementById("intBaseWrap");
-    const intBaseEl = document.getElementById("intBase");
-    if (intKey === "none") {
-      intBaseWrap.classList.add("hidden");
-    } else {
-      intBaseWrap.classList.remove("hidden");
-      intBaseEl.innerHTML = Object.keys(DB.intPaints[intKey].bases).map(b => `<option value="${b}">${b}</option>`).join("");
+    document.getElementById("intBaseWrap").classList.toggle("hidden", intKey === "none");
+    if (intKey !== "none" && DB.intPaints[intKey]) {
+      document.getElementById("intBase").innerHTML = Object.keys(DB.intPaints[intKey].bases).map(b => `<option value="${b}">${b}</option>`).join("");
     }
 
     const extKey = document.getElementById("extPaint").value;
-    const extBaseWrap = document.getElementById("extBaseWrap");
-    const extBaseEl = document.getElementById("extBase");
-    if (extKey === "none") {
-      extBaseWrap.classList.add("hidden");
-    } else {
-      extBaseWrap.classList.remove("hidden");
-      extBaseEl.innerHTML = Object.keys(DB.extPaints[extKey].bases).map(b => `<option value="${b}">${b}</option>`).join("");
+    document.getElementById("extBaseWrap").classList.toggle("hidden", extKey === "none");
+    if (extKey !== "none" && DB.extPaints[extKey]) {
+      document.getElementById("extBase").innerHTML = Object.keys(DB.extPaints[extKey].bases).map(b => `<option value="${b}">${b}</option>`).join("");
     }
   }
 
   function applyScopeUI() {
     const showInt = scope === "both" || scope === "interior";
     const showExt = scope === "both" || scope === "exterior";
-
     document.getElementById("interiorCard").classList.toggle("hidden", !showInt);
     document.getElementById("intMultWrap").classList.toggle("hidden", !showInt);
-
     document.getElementById("exteriorCard").classList.toggle("hidden", !showExt);
     document.getElementById("extFactorWrap").classList.toggle("hidden", !showExt);
     document.getElementById("extDeductWrap").classList.toggle("hidden", !showExt);
@@ -534,9 +444,9 @@
   function calculate() {
     const unitsPerFloor = parseFloat(document.getElementById("unitsPerFloor").value) || 1;
     const unitSize = parseFloat(document.getElementById("unitSize").value) || 0;
+    const floors = parseFloat(document.getElementById("floors").value) || 0;
     const floorArea = unitsPerFloor * unitSize;
 
-    const floors = parseFloat(document.getElementById("floors").value) || 0;
     const intMult = parseFloat(document.getElementById("intMult").value) || 4.0;
     const extFactor = parseFloat(document.getElementById("extFactor").value) || 1.5;
     const extDeduct = parseFloat(document.getElementById("extDeduct").value) || 25;
@@ -549,85 +459,79 @@
     const extGross = showExt ? floorArea * extFactor * floors : 0;
     const extArea = showExt ? extGross * (1 - extDeduct / 100) : 0;
 
-    const summaryParts = [`<b>Floor Area:</b> ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize})`];
-    if (showInt) summaryParts.push(`<b>Interior Area:</b> ${intArea.toLocaleString()} sft`);
-    if (showExt) summaryParts.push(`<b>Exterior Net Area:</b> ${extArea.toLocaleString()} sft <span style="opacity:.8">(${extGross.toLocaleString()} − ${extDeduct}%)</span>`);
-    document.getElementById("areaSummary").innerHTML = summaryParts.join(" &nbsp;|&nbsp; ");
+    const sParts = [`<b>Floor Area:</b> ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize})`];
+    if (showInt) sParts.push(`<b>Interior:</b> ${intArea.toLocaleString()} sft`);
+    if (showExt) sParts.push(`<b>Exterior Net:</b> ${extArea.toLocaleString()} sft`);
+    document.getElementById("areaSummary").innerHTML = sParts.join(" &nbsp;|&nbsp; ");
 
     const items = [];
 
-    if (showInt) {
-      // Interior Sealer
-      if (document.getElementById("useIntSealer").value === "yes" && intArea > 0) {
-        const L = intArea / DB.intSealer.cov;
-        const p = packLiquid(L, DB.intSealer.prices, viewMode);
-        items.push({ title: DB.intSealer.name, sub: `Interior • 150 sft/L (2,700 sft/drum)`, qty: p.label, cost: p.cost });
+    if (showInt && intArea > 0) {
+      const sKey = document.getElementById("intSealer").value;
+      if (sKey !== "none" && DB.intSealers[sKey]) {
+        const so = DB.intSealers[sKey];
+        const p = packLiquid(intArea / so.cov, so.prices, viewMode);
+        items.push({ title: so.name, sub: `Interior • ${so.cov} sft/L`, remark: so.remark, qty: p.label, cost: p.cost });
       }
-
-      // Putty
-      const puttyKey = document.getElementById("usePutty").value;
-      if (puttyKey !== "no" && intArea > 0) {
-        const po = DB.putty[puttyKey];
+      const pKey = document.getElementById("puttySelect").value;
+      if (pKey !== "none" && DB.putty[pKey]) {
+        const po = DB.putty[pKey];
         const kg = intArea / po.cov;
         const p = packPutty(kg, po, viewMode);
-        items.push({ title: po.name, sub: `Interior • 25 sft/kg (${kg.toFixed(0)} kg)`, qty: p.label, cost: p.cost });
+        items.push({ title: po.name, sub: `Interior • ${po.cov} sft/kg (${kg.toFixed(0)} kg)`, remark: po.remark, qty: p.label, cost: p.cost });
       }
-
-      // Interior Topcoat / Distemper
-      const intKey = document.getElementById("intPaint").value;
-      const intBase = document.getElementById("intBase").value;
-      if (intKey !== "none" && intArea > 0 && DB.intPaints[intKey].bases[intBase]) {
-        const ip = DB.intPaints[intKey];
-        const L = intArea / ip.cov;
-        const p = packLiquid(L, ip.bases[intBase], viewMode);
-        items.push({ title: `${ip.name} (${intBase})`, sub: `Interior • ${ip.cov} sft/L (2 coats)`, qty: p.label, cost: p.cost });
+      const iKey = document.getElementById("intPaint").value;
+      const iBase = document.getElementById("intBase").value;
+      if (iKey !== "none" && DB.intPaints[iKey] && DB.intPaints[iKey].bases[iBase]) {
+        const io = DB.intPaints[iKey];
+        const p = packLiquid(intArea / io.cov, io.bases[iBase], viewMode);
+        items.push({ title: `${io.name} (${iBase})`, sub: `Interior • ${io.cov} sft/L (2 coats)`, remark: io.remark, qty: p.label, cost: p.cost });
       }
     }
 
-    if (showExt) {
-      const extSurf = document.getElementById("extSurface").value;
-      const extSealerKey = document.getElementById("extSealer").value;
-      if (extSealerKey !== "none" && extArea > 0) {
-        const es = DB.extSealers[extSealerKey];
-        const cov = extSurf === "smooth" ? es.covSmooth : es.covTextured;
-        const L = extArea / cov;
-        const p = packLiquid(L, es.prices, viewMode);
-        items.push({ title: es.name, sub: `Exterior (${extSurf}) • ${cov} sft/L`, qty: p.label, cost: p.cost });
+    if (showExt && extArea > 0) {
+      const surf = document.getElementById("extSurface").value;
+      const esKey = document.getElementById("extSealer").value;
+      if (esKey !== "none" && DB.extSealers[esKey]) {
+        const es = DB.extSealers[esKey];
+        const cov = surf === "smooth" ? es.covSmooth : es.covTextured;
+        const p = packLiquid(extArea / cov, es.prices, viewMode);
+        items.push({ title: es.name, sub: `Exterior (${surf}) • ${cov} sft/L`, remark: es.remark, qty: p.label, cost: p.cost });
       }
-
-      const extKey = document.getElementById("extPaint").value;
-      const extBase = document.getElementById("extBase").value;
-      if (extKey !== "none" && extArea > 0 && DB.extPaints[extKey].bases[extBase]) {
-        const ep = DB.extPaints[extKey];
-        const cov = extSurf === "smooth" ? ep.covSmooth : ep.covTextured;
-        const L = extArea / cov;
-        const p = packLiquid(L, ep.bases[extBase], viewMode);
-        items.push({ title: `${ep.name} (${extBase})`, sub: `Exterior (${extSurf}) • ${cov} sft/L`, qty: p.label, cost: p.cost });
+      const eKey = document.getElementById("extPaint").value;
+      const eBase = document.getElementById("extBase").value;
+      if (eKey !== "none" && DB.extPaints[eKey] && DB.extPaints[eKey].bases[eBase]) {
+        const ep = DB.extPaints[eKey];
+        const cov = surf === "smooth" ? ep.covSmooth : ep.covTextured;
+        const p = packLiquid(extArea / cov, ep.bases[eBase], viewMode);
+        items.push({ title: `${ep.name} (${eBase})`, sub: `Exterior (${surf}) • ${cov} sft/L (2 coats)`, remark: ep.remark, qty: p.label, cost: p.cost });
       }
     }
 
-    // Enamel
     const enamelArea = parseFloat(document.getElementById("enamelArea").value) || 0;
-    if (enamelArea > 0) {
-      const L = enamelArea / DB.enamel.cov;
-      const p = packLiquid(L, DB.enamel.prices, viewMode);
-      items.push({ title: DB.enamel.name, sub: `Wood/Metal • 95 sft/L (2 coats)`, qty: p.label, cost: p.cost });
+    if (enamelArea > 0 && DB.enamel) {
+      const p = packLiquid(enamelArea / DB.enamel.cov, DB.enamel.prices, viewMode);
+      items.push({ title: DB.enamel.name, sub: `Wood/Metal • ${DB.enamel.cov} sft/L (2 coats)`, remark: DB.enamel.remark, qty: p.label, cost: p.cost });
     }
 
-    // Aquatech
-    const aquaArea = parseFloat(document.getElementById("aquaArea").value) || 0;
-    if (aquaArea > 0) {
-      const atype = document.getElementById("aquaType").value;
-      const cov = atype === "horizontal" ? DB.aquatech.covHorizontal : DB.aquatech.covVertical;
-      const L = aquaArea / cov;
+    // Aquatech Damp Chemical: 3 coats for Roof, 2 coats for Wall
+    const roofArea = parseFloat(document.getElementById("aquaRoofArea").value) || 0;
+    if (roofArea > 0 && DB.aquatech) {
+      const L = (roofArea / DB.aquatech.covRoofPerCoat) * 3;
       const p = packLiquid(L, DB.aquatech.prices, viewMode);
-      items.push({ title: DB.aquatech.name, sub: `Waterproofing (${atype}) • ${cov} sft/L`, qty: p.label, cost: p.cost });
+      items.push({ title: `${DB.aquatech.name} (Roof)`, sub: `3 Coats • ${DB.aquatech.covRoofPerCoat} sft/L/coat`, remark: DB.aquatech.remark, qty: p.label, cost: p.cost });
+    }
+    const wallArea = parseFloat(document.getElementById("aquaWallArea").value) || 0;
+    if (wallArea > 0 && DB.aquatech) {
+      const L = (wallArea / DB.aquatech.covWallPerCoat) * 2;
+      const p = packLiquid(L, DB.aquatech.prices, viewMode);
+      items.push({ title: `${DB.aquatech.name} (Wall)`, sub: `2 Coats • ${DB.aquatech.covWallPerCoat} sft/L/coat`, remark: DB.aquatech.remark, qty: p.label, cost: p.cost });
     }
 
     let gross = 0;
     const listEl = document.getElementById("resultsList");
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">No products selected. Enable at least one item above.</div>`;
+      listEl.innerHTML = `<div class="empty-state">No products selected or Sheet URL not configured yet.</div>`;
     } else {
       listEl.innerHTML = items.map(it => {
         gross += it.cost;
@@ -636,6 +540,7 @@
             <div>
               <div class="r-title">${it.title}</div>
               <div class="r-sub">${it.sub}</div>
+              ${it.remark ? `<div class="r-remark">★ ${it.remark}</div>` : ""}
             </div>
             <div>
               <div class="r-qty">${it.qty}</div>
@@ -653,20 +558,33 @@
     document.getElementById("discTotal").textContent = "- " + fmtTk(discAmt);
     document.getElementById("netTotal").textContent = fmtTk(net);
 
-    const scopeLabel = scope === "both" ? "Interior + Exterior" : (scope === "interior" ? "Interior Only" : "Exterior Only");
-    const areaLine = [
-      showInt ? `Interior: ${intArea.toLocaleString()} sft` : null,
-      showExt ? `Exterior Net: ${extArea.toLocaleString()} sft` : null
-    ].filter(Boolean).join(" | ");
-
     lastWhatsAppText =
-      `*Dulux Paint Estimate (Dec 2026 MRP)*\n` +
-      `Scope: ${scopeLabel}\n` +
-      `Building: ${floorArea} sft × ${floors} floors\n` +
-      `${areaLine}\n` +
-      `View: ${viewMode.toUpperCase()}\n\n` +
+      `*Dulux Paint Estimate (Live MRP)*\n` +
+      `Floor: ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize}) × ${floors} floor(s)\n` +
       items.map(i => `• ${i.title}: ${i.qty} (${fmtTk(i.cost)})`).join("\n") +
       `\n\nGross MRP: ${fmtTk(gross)}\nDiscount (${discount}%): -${fmtTk(discAmt)}\n*Net Total: ${fmtTk(net)}*`;
+  }
+
+  async function loadSheetDatabase() {
+    const statusEl = document.getElementById("syncStatus");
+    try {
+      const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`);
+      const text = await res.text();
+      localStorage.setItem("dulux_sheet_cache", text);
+      DB = buildDBFromRows(parseCSV(text));
+      statusEl.textContent = "✅ Synced live with Google Sheet";
+    } catch (err) {
+      const cached = localStorage.getItem("dulux_sheet_cache");
+      if (cached) {
+        DB = buildDBFromRows(parseCSV(cached));
+        statusEl.textContent = "⚠️ Offline mode: using cached Sheet data";
+      } else {
+        statusEl.textContent = "⚠️ Paste your published Google Sheet CSV URL in SHEET_CSV_URL";
+      }
+    }
+    populateDropdowns();
+    applyScopeUI();
+    calculate();
   }
 
   document.getElementById("intPaint").addEventListener("change", () => { updateBases(); calculate(); });
@@ -674,7 +592,6 @@
   document.querySelectorAll("input, select").forEach(el => {
     if (el.id !== "intPaint" && el.id !== "extPaint") el.addEventListener("input", calculate);
   });
-
   document.querySelectorAll("#scopeToggle .toggle-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#scopeToggle .toggle-btn").forEach(b => b.classList.remove("active"));
@@ -684,7 +601,6 @@
       calculate();
     });
   });
-
   document.querySelectorAll("#modeToggle .toggle-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#modeToggle .toggle-btn").forEach(b => b.classList.remove("active"));
@@ -693,7 +609,6 @@
       calculate();
     });
   });
-
   document.getElementById("copyBtn").addEventListener("click", () => {
     navigator.clipboard.writeText(lastWhatsAppText).then(() => {
       const btn = document.getElementById("copyBtn");
@@ -702,9 +617,7 @@
     });
   });
 
-  populateDropdowns();
-  applyScopeUI();
-  calculate();
+  loadSheetDatabase();
 </script>
 
 </body>
