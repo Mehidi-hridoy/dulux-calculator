@@ -318,130 +318,109 @@
 </div>
 
 <script>
-  // December 2026 MRP & Conservative (Minimum) Coverage Database
-  const DB = {
-    intSealer: {
-      name: "Dulux WB Interior Sealer",
-      cov: 150, // 2,700 sft / 18 L drum (min of 2,700-3,000)
-      prices: { p091: 323.70, p364: 1186.90, p18: 5395.00 }
-    },
-    putty: {
-      acrylic: { name: "Dulux Acrylic Wall Putty", cov: 25, bag25: 2815.00, bag5: 640.00 },
-      dulux20: { name: "Dulux Putty (20 kg)", cov: 25, bag20: 2090.00 },
-      universal20: { name: "Universal Putty (20 kg)", cov: 25, bag20: 1850.00 }
-    },
-    intPaints: {
-      diamond_glo: {
-        name: "Dulux VT Diamond Glo", cov: 110,
-        bases: {
-          "White": { p091: 1131.03, p364: 4121.55, p18: 19170.00 },
-          "90 Base": { p091: 1044.30, p364: 3805.50, p18: 17700.00 },
-          "92 Base": { p091: 1003.00, p364: 3655.00, p18: 17000.00 },
-          "94 Base": { p091: 883.82, p364: 3220.70, p18: 14980.00 },
-          "96 Base": { p091: 849.01, p364: 3093.85, p18: 14390.00 },
-          "97 Base": { p091: 792.08, p364: 2886.38, p18: 13425.00 }
-        }
-      },
-      pearl_glo: {
-        name: "Dulux VT Pearl Glo", cov: 110,
-        bases: {
-          "White": { p091: 890.00, p364: 3150.00, p18: 12545.00 },
-          "90 Base": { p091: 890.00, p364: 3150.00, p18: 12360.00 },
-          "92 Base": { p091: 890.00, p364: 3150.00, p18: 12360.00 },
-          "95 Base": { p091: 690.00, p364: 2350.00, p18: 9240.00 },
-          "96 Base": { p091: 0, p364: 3300.00, p18: 13250.00 }
-        }
-      },
-      super_cover: {
-        name: "Dulux SuperCover Ultra", cov: 120,
-        bases: {
-          "White": { p091: 486.75, p364: 1773.75, p18: 8250.00 },
-          "90 Base": { p091: 460.20, p364: 1677.00, p18: 7800.00 },
-          "92 Base": { p091: 451.35, p364: 1644.75, p18: 7650.00 },
-          "94 Base": { p091: 365.80, p364: 1333.00, p18: 6200.00 },
-          "95 Base": { p091: 407.10, p364: 1483.50, p18: 6900.00 },
-          "96 Base": { p091: 517.43, p364: 1885.55, p18: 8770.00 }
-        }
-      },
-      promise_int: {
-        name: "Dulux Promise Interior", cov: 90,
-        bases: {
-          "White": { p091: 400.61, p364: 1459.85, p18: 6790.00 },
-          "90 Base": { p091: 364.33, p364: 1327.63, p18: 6175.00 },
-          "92 Base": { p091: 341.02, p364: 1242.70, p18: 5780.00 }
-        }
-      },
-      smart_choice: {
-        name: "Dulux Promise SmartChoice Interior", cov: 80,
-        bases: {
-          "White": { p091: 359.90, p364: 1311.50, p18: 6100.00 },
-          "90 Base": { p091: 340.43, p364: 1240.55, p18: 5770.00 }
-        }
-      },
-      distemper: {
-        name: "ICI Duwel Distemper", cov: 60,
-        bases: {
-          "Standard": { p091: 0, p364: 690.00, p18: 3280.00 }
-        }
-      }
-    },
-    extSealers: {
-      ext_acrylic: {
-        name: "Dulux Exterior Acrylic Sealer",
-        covSmooth: 95, covTextured: 85,
-        prices: { p091: 360.00, p364: 1345.00, p18: 6210.00 }
-      },
-      ws_prime: {
-        name: "Dulux WS Prime Coat Acrylic Sealer",
-        covSmooth: 125, covTextured: 100,
-        prices: { p091: 551.41, p364: 1595.00, p18: 7250.00 }
-      }
-    },
-    extPaints: {
-      ws_max: {
-        name: "Dulux Weathershield Max", covSmooth: 65, covTextured: 45,
-        bases: {
-          "White": { p091: 1152.45, p364: 4215.80, p18: 19700.00 },
-          "90 Base": { p091: 1058.85, p364: 3873.40, p18: 18100.00 },
-          "92 Base": { p091: 1058.85, p364: 3873.40, p18: 18100.00 },
-          "94 Base": { p091: 966.42, p364: 3535.28, p18: 16520.00 },
-          "95 Base": { p091: 866.97, p364: 3171.48, p18: 14820.00 },
-          "98 Base": { p091: 1057.10, p364: 3866.98, p18: 18070.00 }
-        }
-      },
-      ws_protect: {
-        name: "Dulux Weathershield Protect", covSmooth: 60, covTextured: 40,
-        bases: {
-          "White": { p091: 796.50, p364: 2902.50, p18: 13500.00 },
-          "90 Base": { p091: 706.23, p364: 2573.55, p18: 11970.00 },
-          "92 Base": { p091: 633.07, p364: 2306.95, p18: 10730.00 },
-          "94 Base": { p091: 535.13, p364: 1950.05, p18: 9070.00 },
-          "95 Base": { p091: 524.51, p364: 1911.35, p18: 8890.00 },
-          "96 Base": { p091: 541.03, p364: 1971.55, p18: 9170.00 },
-          "97 Base": { p091: 476.13, p364: 1735.05, p18: 8070.00 },
-          "98 Base": { p091: 659.62, p364: 2403.70, p18: 11180.00 }
-        }
-      },
-      promise_ext: {
-        name: "Dulux Promise Exterior", covSmooth: 55, covTextured: 35,
-        bases: {
-          "White": { p091: 495.00, p364: 1815.00, p18: 8250.00 },
-          "90 Base": { p091: 441.00, p364: 1617.00, p18: 7350.00 },
-          "92 Base": { p091: 449.40, p364: 1647.80, p18: 7490.00 },
-          "94 Base": { p091: 402.00, p364: 1474.00, p18: 6700.00 }
-        }
-      }
-    },
-    enamel: {
-      name: "Dulux Gloss Enamel", cov: 95,
-      prices: { p0455: 340.00, p091: 640.00, p364: 2315.00, p18: 11230.00 }
-    },
-    aquatech: {
-      name: "Dulux Aquatech Damp Protect 2in1",
-      covHorizontal: 9, covVertical: 45,
-      prices: { p091: 681.45, p364: 2541.00, p18: 11550.00 }
-    }
+
+
+  // Paste your published Google Sheet CSV URL here:
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pub?gid=304509683&single=true&output=csv";
+
+  let DB = {
+    intSealer: {},
+    putty: {},
+    intPaints: {},
+    extSealers: {},
+    extPaints: {},
+    enamel: null,
+    aquatech: null
   };
+
+  // Simple CSV parser (handles commas inside quotes cleanly)
+  function parseCSV(csvText) {
+    const lines = csvText.trim().split(/\r?\n/);
+    const headers = lines[0].split(",").map(h => h.trim());
+    return lines.slice(1).map(line => {
+      const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h] = (values[i] || "").replace(/^"|"$/g, "").trim();
+      });
+      return obj;
+    });
+  }
+
+  // Converts Sheet rows into the dynamic DB structure
+  function buildDBFromRows(rows) {
+    const nextDB = {
+      intSealer: {}, putty: {}, intPaints: {},
+      extSealers: {}, extPaints: {}, enamel: null, aquatech: null
+    };
+
+    rows.forEach(r => {
+      const cat = (r.Category || "").toLowerCase();
+      const name = r.ProductName;
+      const base = r.Base || "Standard";
+      if (!cat || !name) return;
+
+      const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const covS = parseFloat(r.CovSmooth) || 0;
+      const covT = parseFloat(r.CovTextured) || covS;
+      const prices = {
+        p0455: parseFloat(r.Price0455) || 0,
+        p091: parseFloat(r.Price091) || 0,
+        p364: parseFloat(r.Price364) || 0,
+        p18: parseFloat(r.Price18) || 0
+      };
+
+      if (cat === "int_sealer") {
+        nextDB.intSealer[key] = { name, cov: covS, prices };
+      } else if (cat === "putty") {
+        nextDB.putty[key] = {
+          name, cov: covS,
+          bag25: parseFloat(r.Bag25) || 0,
+          bag20: parseFloat(r.Bag20) || 0,
+          bag5: parseFloat(r.Bag5) || 0
+        };
+      } else if (cat === "int_paint") {
+        if (!nextDB.intPaints[key]) {
+          nextDB.intPaints[key] = { name, cov: covS, bases: {} };
+        }
+        nextDB.intPaints[key].bases[base] = prices;
+      } else if (cat === "ext_sealer") {
+        nextDB.extSealers[key] = { name, covSmooth: covS, covTextured: covT, prices };
+      } else if (cat === "ext_paint") {
+        if (!nextDB.extPaints[key]) {
+          nextDB.extPaints[key] = { name, covSmooth: covS, covTextured: covT, bases: {} };
+        }
+        nextDB.extPaints[key].bases[base] = prices;
+      } else if (cat === "enamel") {
+        nextDB.enamel = { name, cov: covS, prices };
+      } else if (cat === "aquatech") {
+        nextDB.aquatech = { name, covHorizontal: covS, covVertical: covT, prices };
+      }
+    });
+
+    return nextDB;
+  }
+
+  // Fetch live data on page load
+  async function loadSheetDatabase() {
+    try {
+      const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`); // bypasses browser cache
+      const text = await res.text();
+      localStorage.setItem("dulux_sheet_cache", text);
+      DB = buildDBFromRows(parseCSV(text));
+    } catch (err) {
+      console.warn("Live fetch failed, using cached Sheet data.", err);
+      const cached = localStorage.getItem("dulux_sheet_cache");
+      if (cached) DB = buildDBFromRows(parseCSV(cached));
+    }
+    populateDropdowns();
+    applyScopeUI();
+    calculate();
+  }
+
+  // Call this at the bottom of your <script> instead of populateDropdowns()
+  loadSheetDatabase();
+
 
   let scope = "both";
   let viewMode = "smart";
