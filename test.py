@@ -1,8 +1,9 @@
 """
 
 git branch -M main
+
 git add .
-git commit -m "Initial commit - Dulux Calculator"
+git commit -m "Updated HTML"
 git push -u origin main
 
 
