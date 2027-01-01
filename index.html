@@ -171,14 +171,19 @@
       <button type="button" class="toggle-btn" data-scope="exterior">Exterior Only</button>
     </div>
 
-    <div class="grid-3">
+
+<div class="grid-3">
       <div>
-        <label>Floor Area (sft)</label>
-        <input type="number" id="floorArea" value="1200" min="0" />
+        <label>Units per Floor</label>
+        <input type="number" id="unitsPerFloor" value="3" min="1" />
+      </div>
+      <div>
+        <label>Unit Size (sft)</label>
+        <input type="number" id="unitSize" value="1300" min="0" />
       </div>
       <div>
         <label>Total Floors</label>
-        <input type="number" id="floors" value="7" min="1" />
+        <input type="number" id="floors" value="1" min="1" />
       </div>
       <div>
         <label>Discount (%)</label>
@@ -197,6 +202,8 @@
         <input type="number" id="extDeduct" value="25" min="0" max="60" step="1" />
       </div>
     </div>
+
+
     <div class="info-box" id="areaSummary"></div>
   </div>
 
@@ -546,7 +553,10 @@
   }
 
   function calculate() {
-    const floorArea = parseFloat(document.getElementById("floorArea").value) || 0;
+    const unitsPerFloor = parseFloat(document.getElementById("unitsPerFloor").value) || 1;
+    const unitSize = parseFloat(document.getElementById("unitSize").value) || 0;
+    const floorArea = unitsPerFloor * unitSize;
+
     const floors = parseFloat(document.getElementById("floors").value) || 0;
     const intMult = parseFloat(document.getElementById("intMult").value) || 4.0;
     const extFactor = parseFloat(document.getElementById("extFactor").value) || 1.5;
@@ -560,7 +570,7 @@
     const extGross = showExt ? floorArea * extFactor * floors : 0;
     const extArea = showExt ? extGross * (1 - extDeduct / 100) : 0;
 
-    const summaryParts = [];
+    const summaryParts = [`<b>Floor Area:</b> ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize})`];
     if (showInt) summaryParts.push(`<b>Interior Area:</b> ${intArea.toLocaleString()} sft`);
     if (showExt) summaryParts.push(`<b>Exterior Net Area:</b> ${extArea.toLocaleString()} sft <span style="opacity:.8">(${extGross.toLocaleString()} − ${extDeduct}%)</span>`);
     document.getElementById("areaSummary").innerHTML = summaryParts.join(" &nbsp;|&nbsp; ");
