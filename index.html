@@ -17,7 +17,9 @@
       --success: #0f766e;
       --success-bg: #e6f7f5;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+
+
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     header {
       background: linear-gradient(135deg, var(--dulux-blue), var(--dulux-dark));
@@ -274,7 +276,8 @@
 
 <script>
   // Paste your Published Google Sheet CSV link here:
-  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pubhtml?gid=304509683&single=true";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pub?gid=304509683&single=true&output=csv";
+
 
   let DB = {
     intSealers: {}, putty: {}, intPaints: {},
