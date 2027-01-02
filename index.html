@@ -18,19 +18,47 @@
       --success-bg: #e6f7f5;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hind Siliguri", Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     header {
       background: linear-gradient(135deg, var(--dulux-blue), var(--dulux-dark));
       color: #fff;
-      padding: 18px 16px;
+      padding: 16px;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
     }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
     header h1 { margin: 0; font-size: 18px; font-weight: 700; }
     header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 99px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--dulux-blue);
+    }
     .container { max-width: 740px; margin: 0 auto; padding: 12px; }
     .card {
       background: var(--card);
@@ -47,6 +75,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .badge {
       background: #eef4ff;
@@ -55,6 +84,7 @@
       border-radius: 99px;
       font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -168,8 +198,16 @@
 <body>
 
 <header>
-  <h1>Dulux Paint & Cost Calculator</h1>
-  <p>Live Google Sheet • Dec 2026 MRP • Drum → Gallon → Liter Savings</p>
+  <div class="header-top">
+    <div>
+      <h1 id="t_title">Dulux Paint & Cost Calculator</h1>
+      <p id="t_subtitle">Live Google Sheet • Dec 2026 MRP • Drum → Gallon → Liter Savings</p>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+    </div>
+  </div>
   <div class="sync-status" id="syncStatus">Loading live product database...</div>
 </header>
 
@@ -177,41 +215,41 @@
 
   <!-- 1. Building Details -->
   <div class="card">
-    <h2>1. Building Details <span class="badge">Auto Area</span></h2>
-    <label>What do you want to calculate?</label>
+    <h2><span id="t_sec1">1. Building Details</span> <span class="badge" id="t_badge1">Auto Area</span></h2>
+    <label id="t_scopeLbl">What do you want to calculate?</label>
     <div class="toggle-row" id="scopeToggle">
-      <button type="button" class="toggle-btn active" data-scope="both">Both (Int + Ext)</button>
-      <button type="button" class="toggle-btn" data-scope="interior">Interior Only</button>
-      <button type="button" class="toggle-btn" data-scope="exterior">Exterior Only</button>
+      <button type="button" class="toggle-btn active" data-scope="both" id="t_scopeBoth">Both (Int + Ext)</button>
+      <button type="button" class="toggle-btn" data-scope="interior" id="t_scopeInt">Interior Only</button>
+      <button type="button" class="toggle-btn" data-scope="exterior" id="t_scopeExt">Exterior Only</button>
     </div>
 
     <div class="grid-3">
       <div>
-        <label>Units per Floor</label>
+        <label id="t_unitsLbl">Units per Floor</label>
         <input type="number" id="unitsPerFloor" value="3" min="1" />
       </div>
       <div>
-        <label>Unit Size (sft)</label>
+        <label id="t_sizeLbl">Unit Size (sft)</label>
         <input type="number" id="unitSize" value="1300" min="0" />
       </div>
       <div>
-        <label>Total Floors</label>
+        <label id="t_floorsLbl">Total Floors</label>
         <input type="number" id="floors" value="1" min="1" />
       </div>
       <div>
-        <label>Discount (%)</label>
+        <label id="t_discLbl">Discount (%)</label>
         <input type="number" id="discount" value="0" min="0" max="50" step="0.5" />
       </div>
       <div id="intMultWrap">
-        <label>Interior Multiplier (×)</label>
+        <label id="t_intMultLbl">Interior Multiplier (×)</label>
         <input type="number" id="intMult" value="4.0" min="1" step="0.1" />
       </div>
       <div id="extFactorWrap">
-        <label>Exterior Factor (×)</label>
+        <label id="t_extFactorLbl">Exterior Factor (×)</label>
         <input type="number" id="extFactor" value="1.5" min="0.5" step="0.1" />
       </div>
       <div id="extDeductWrap">
-        <label>Exterior Deduction (%)</label>
+        <label id="t_extDeductLbl">Exterior Deduction (%)</label>
         <input type="number" id="extDeduct" value="25" min="0" max="60" step="1" />
       </div>
     </div>
@@ -220,22 +258,22 @@
 
   <!-- 2. Interior Setup -->
   <div class="card" id="interiorCard">
-    <h2>2. Interior Paint System <span class="badge">Portfolio Min Cov.</span></h2>
+    <h2><span id="t_sec2">2. Interior Paint System</span> <span class="badge" id="t_badge2">Portfolio Min Cov.</span></h2>
     <div class="grid">
       <div>
-        <label>Interior Sealer</label>
+        <label id="t_intSealerLbl">Interior Sealer</label>
         <select id="intSealer"></select>
       </div>
       <div>
-        <label>Interior Wall Putty</label>
+        <label id="t_puttyLbl">Interior Wall Putty</label>
         <select id="puttySelect"></select>
       </div>
       <div>
-        <label>Interior Paint / Distemper</label>
+        <label id="t_intPaintLbl">Interior Paint / Distemper</label>
         <select id="intPaint"></select>
       </div>
       <div id="intBaseWrap">
-        <label>Base / Shade</label>
+        <label id="t_intBaseLbl">Base / Shade</label>
         <select id="intBase"></select>
       </div>
     </div>
@@ -243,25 +281,25 @@
 
   <!-- 3. Exterior Setup -->
   <div class="card" id="exteriorCard">
-    <h2>3. Exterior Paint System <span class="badge">−25% Veranda</span></h2>
+    <h2><span id="t_sec3">3. Exterior Paint System</span> <span class="badge" id="t_badge3">−25% Veranda</span></h2>
     <div class="grid">
       <div>
-        <label>Exterior Surface Type</label>
+        <label id="t_extSurfLbl">Exterior Surface Type</label>
         <select id="extSurface">
-          <option value="smooth">Smooth Plaster</option>
-          <option value="textured">Textured / Rough</option>
+          <option value="smooth" id="t_surfSmooth">Smooth Plaster</option>
+          <option value="textured" id="t_surfTextured">Textured / Rough</option>
         </select>
       </div>
       <div>
-        <label>Exterior Sealer / Damp Sealer</label>
+        <label id="t_extSealerLbl">Exterior Sealer / Damp Sealer</label>
         <select id="extSealer"></select>
       </div>
       <div>
-        <label>Exterior Topcoat (2 Coats)</label>
+        <label id="t_extPaintLbl">Exterior Topcoat (2 Coats)</label>
         <select id="extPaint"></select>
       </div>
       <div id="extBaseWrap">
-        <label>Base / Shade</label>
+        <label id="t_extBaseLbl">Base / Shade</label>
         <select id="extBase"></select>
       </div>
     </div>
@@ -269,18 +307,18 @@
 
   <!-- 4. Enamel & Waterproofing -->
   <div class="card">
-    <h2>4. Enamel & Aquatech (Damp Chemical) <span class="badge">Optional</span></h2>
+    <h2><span id="t_sec4">4. Enamel & Aquatech (Damp Chemical)</span> <span class="badge" id="t_badge4">Optional</span></h2>
     <div class="grid">
       <div>
-        <label>Enamel Wood/Metal Area (sft)</label>
+        <label id="t_enamelLbl">Enamel Wood/Metal Area (sft)</label>
         <input type="number" id="enamelArea" value="0" min="0" />
       </div>
       <div>
-        <label>Aquatech Roof Area (sft — 3 Coats)</label>
+        <label id="t_aquaRoofLbl">Aquatech Roof Area (sft — 3 Coats)</label>
         <input type="number" id="aquaRoofArea" value="0" min="0" />
       </div>
       <div class="full">
-        <label>Aquatech Wall Area (sft — 2 Coats)</label>
+        <label id="t_aquaWallLbl">Aquatech Wall Area (sft — 2 Coats)</label>
         <input type="number" id="aquaWallArea" value="0" min="0" />
       </div>
     </div>
@@ -288,26 +326,26 @@
 
   <!-- 5. Results -->
   <div class="card">
-    <h2>5. Required Materials & Cost <span class="badge">Live MRP</span></h2>
+    <h2><span id="t_sec5">5. Required Materials & Cost</span> <span class="badge" id="t_badge5">Live MRP</span></h2>
     <div class="toggle-row" id="modeToggle">
-      <button type="button" class="toggle-btn active" data-mode="smart">Smart Mix</button>
-      <button type="button" class="toggle-btn" data-mode="drum">18L Drums</button>
-      <button type="button" class="toggle-btn" data-mode="gallon">3.64L Gal</button>
-      <button type="button" class="toggle-btn" data-mode="liter">Exact L / kg</button>
+      <button type="button" class="toggle-btn active" data-mode="smart" id="t_modeSmart">Smart Mix</button>
+      <button type="button" class="toggle-btn" data-mode="drum" id="t_modeDrum">18L Drums</button>
+      <button type="button" class="toggle-btn" data-mode="gallon" id="t_modeGal">3.64L Gal</button>
+      <button type="button" class="toggle-btn" data-mode="liter" id="t_modeLiter">Exact L / kg</button>
     </div>
 
     <div id="resultsList"></div>
 
     <div class="total-box">
-      <div class="total-line"><span>Gross Total (MRP)</span><span id="grossTotal">Tk 0</span></div>
-      <div class="total-line"><span>Discount (<span id="discLbl">0</span>%)</span><span id="discTotal">- Tk 0</span></div>
-      <div class="total-line"><span>Avg. Cost per sft (Net / Total Area)</span><span id="avgPerSft">Tk 0.00 / sft</span></div>
-      <div class="total-grand"><span>Net Estimated Total</span><span id="netTotal">Tk 0</span></div>
+      <div class="total-line"><span id="t_grossLbl">Gross Total (MRP)</span><span id="grossTotal">Tk 0</span></div>
+      <div class="total-line"><span><span id="t_discRowLbl">Discount</span> (<span id="discLbl">0</span>%)</span><span id="discTotal">- Tk 0</span></div>
+      <div class="total-line"><span id="t_avgSftLbl">Avg. Cost per sft (Net / Total Area)</span><span id="avgPerSft">Tk 0.00 / sft</span></div>
+      <div class="total-grand"><span id="t_netLbl">Net Estimated Total</span><span id="netTotal">Tk 0</span></div>
     </div>
 
     <!-- Same-Quantity Drum Savings Comparison -->
     <div class="savings-card" id="savingsCard">
-      <h3>💡 Same-Quantity Pack Comparison (Why Drum Saves Money)</h3>
+      <h3 id="t_savTitle">💡 Same-Quantity Pack Comparison (Why Drum Saves Money)</h3>
       <div id="savingsList"></div>
     </div>
 
@@ -315,15 +353,92 @@
   </div>
 
   <div style="text-align:center; padding:14px 8px; font-size:12px; color:#5a677a;">
-    <strong>Developed by: Mehidi Hasan</strong><br />
-    Senior Sales Officer, Dulux Paint<br />
-    WhatsApp: <a href="https://wa.me/8801324732651" target="_blank" style="color:#003399; font-weight:700; text-decoration:none;">01324732651</a>
+    <strong id="t_devBy">Developed by: Mehidi Hasan</strong><br />
+    <span id="t_devRole">Senior Sales Officer, Dulux Paint</span><br />
+    <span id="t_waLbl">WhatsApp</span>: <a href="https://wa.me/8801324732651" target="_blank" style="color:#003399; font-weight:700; text-decoration:none;">01324732651</a>
   </div>
 
 </div>
 
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pub?gid=304509683&single=true&output=csv";
+
+  const I18N = {
+    en: {
+      title: "Dulux Paint & Cost Calculator",
+      subtitle: "Live Google Sheet • Dec 2026 MRP • Drum → Gallon → Liter Savings",
+      sec1: "1. Building Details", badge1: "Auto Area",
+      scopeLbl: "What do you want to calculate?",
+      scopeBoth: "Both (Int + Ext)", scopeInt: "Interior Only", scopeExt: "Exterior Only",
+      unitsLbl: "Units per Floor", sizeLbl: "Unit Size (sft)", floorsLbl: "Total Floors",
+      discLbl: "Discount (%)", intMultLbl: "Interior Multiplier (×)",
+      extFactorLbl: "Exterior Factor (×)", extDeductLbl: "Exterior Deduction (%)",
+      sec2: "2. Interior Paint System", badge2: "Portfolio Min Cov.",
+      intSealerLbl: "Interior Sealer", puttyLbl: "Interior Wall Putty",
+      intPaintLbl: "Interior Paint / Distemper", intBaseLbl: "Base / Shade",
+      sec3: "3. Exterior Paint System", badge3: "−25% Veranda",
+      extSurfLbl: "Exterior Surface Type", surfSmooth: "Smooth Plaster", surfTextured: "Textured / Rough",
+      extSealerLbl: "Exterior Sealer / Damp Sealer", extPaintLbl: "Exterior Topcoat (2 Coats)", extBaseLbl: "Base / Shade",
+      sec4: "4. Enamel & Aquatech (Damp Chemical)", badge4: "Optional",
+      enamelLbl: "Enamel Wood/Metal Area (sft)", aquaRoofLbl: "Aquatech Roof Area (sft — 3 Coats)", aquaWallLbl: "Aquatech Wall Area (sft — 2 Coats)",
+      sec5: "5. Required Materials & Cost", badge5: "Live MRP",
+      modeSmart: "Smart Mix", modeDrum: "18L Drums", modeGal: "3.64L Gal", modeLiter: "Exact L / kg",
+      grossLbl: "Gross Total (MRP)", discRowLbl: "Discount",
+      avgSftLbl: "Avg. Cost per sft (Net / Total Area)", netLbl: "Net Estimated Total",
+      savTitle: "💡 Same-Quantity Pack Comparison (Why Drum Saves Money)",
+      copyBtn: "📋 Copy Full Estimate for WhatsApp",
+      copiedBtn: "✅ Copied! Paste in WhatsApp",
+      devBy: "Developed by: Mehidi Hasan", devRole: "Senior Sales Officer, Dulux Paint", waLbl: "WhatsApp",
+      emptyState: "No products selected.",
+      skipSealer: "No / Skip Sealer", skipPutty: "No / Skip Putty", skipMainPaint: "No / Skip Main Paint", skipTopcoat: "No / Skip Topcoat",
+      floorArea: "Floor Area", interior: "Interior", exteriorNet: "Exterior Net",
+      drumRate: "18L Drum rate", galRate: "3.64L Gal rate", tinRate: "0.91L Tin rate",
+      needed: "needed", lowest: "LOWEST", save: "Save",
+      syncOk: "✅ Synced live with Google Sheet (Dec 2026 MRP)",
+      syncCache: "⚠️ Offline mode: using cached Sheet data",
+      syncFallback: "✅ Loaded built-in Dec 2026 MRP & Portfolio coverages",
+      waHeader: "*Dulux Paint Estimate (Dec 2026 MRP)*",
+      waFloor: "Floor", waGross: "Gross MRP", waDiscount: "Discount", waNet: "Net Total",
+      waPrep: "*Prepared & Developed by:*", waRole: "Senior Sales Officer, Dulux Paint"
+    },
+    bn: {
+      title: "ডুলাক্স পেইন্ট ও খরচ ক্যালকুলেটর",
+      subtitle: "লাইভ গুগল শিট • ডিসেম্বর ২০২৬ এমআরপি • ড্রাম → গ্যালন → লিটার",
+      sec1: "১. ভবনের তথ্য", badge1: "অটো হিসাব",
+      scopeLbl: "আপনি কী হিসাব করতে চান?",
+      scopeBoth: "উভয়ই (ভিতর + বাহির)", scopeInt: "শুধু ভিতর", scopeExt: "শুধু বাহির",
+      unitsLbl: "প্রতি ফ্লোরে ইউনিট", sizeLbl: "ইউনিটের সাইজ (বর্গফুট)", floorsLbl: "মোট ফ্লোর সংখ্যা",
+      discLbl: "ডিসকাউন্ট (%)", intMultLbl: "ভিতরের গুণক (×)",
+      extFactorLbl: "বাইরের গুণক (×)", extDeductLbl: "বাইরের বাদ (%)",
+      sec2: "২. ভিতরের রঙ (Interior)", badge2: "সর্বনিম্ন কভারেজ",
+      intSealerLbl: "ইন্টেরিয়র সিলার", puttyLbl: "ওয়াল পুটি",
+      intPaintLbl: "ইন্টেরিয়র পেইন্ট / ডিসটেম্পার", intBaseLbl: "বেস / শেড",
+      sec3: "৩. বাইরের রঙ (Exterior)", badge3: "−২৫% বারান্দা",
+      extSurfLbl: "বাইরের দেয়ালের ধরন", surfSmooth: "মসৃণ প্লাস্টার", surfTextured: "খসখসে / টেক্সচার্ড",
+      extSealerLbl: "এক্সটেরিয়র / ড্যাম্প সিলার", extPaintLbl: "এক্সটেরিয়র টপকোট (২ কোট)", extBaseLbl: "বেস / শেড",
+      sec4: "৪. এনামেল ও অ্যাকুয়াটেক (ড্যাম্প কেমিক্যাল)", badge4: "ঐচ্ছিক",
+      enamelLbl: "কাঠ / লোহার এনামেল এরিয়া (বর্গফুট)", aquaRoofLbl: "অ্যাকুয়াটেক ছাদ এরিয়া (বর্গফুট — ৩ কোট)", aquaWallLbl: "অ্যাকুয়াটেক দেয়াল এরিয়া (বর্গফুট — ২ কোট)",
+      sec5: "৫. প্রয়োজনীয় মালামাল ও খরচ", badge5: "লাইভ এমআরপি",
+      modeSmart: "স্মার্ট মিক্স", modeDrum: "১৮ লি. ড্রাম", modeGal: "৩.৬৪ লি. গ্যালন", modeLiter: "সঠিক লি. / কেজি",
+      grossLbl: "মোট মূল্য (MRP)", discRowLbl: "ডিসকাউন্ট",
+      avgSftLbl: "গড় খরচ / বর্গফুট (নেট / মোট এরিয়া)", netLbl: "সর্বমোট আনুমানিক খরচ",
+      savTitle: "💡 একই পরিমাণের তুলনা (ড্রাম নিলে কেন টাকা বাঁচে)",
+      copyBtn: "📋 হোয়াটসঅ্যাপের জন্য সম্পূর্ণ হিসাব কপি করুন",
+      copiedBtn: "✅ কপি হয়েছে! হোয়াটসঅ্যাপে পেস্ট করুন",
+      devBy: "প্রস্তুত ও ডেভেলপমেন্ট: মেহেদী হাসান", devRole: "সিনিয়র সেলস অফিসার, ডুলাক্স পেইন্ট", waLbl: "হোয়াটসঅ্যাপ",
+      emptyState: "কোনো পণ্য নির্বাচন করা হয়নি।",
+      skipSealer: "সিলার বাদ দিন", skipPutty: "পুটি বাদ দিন", skipMainPaint: "মূল রঙ বাদ দিন", skipTopcoat: "টপকোট বাদ দিন",
+      floorArea: "ফ্লোর এরিয়া", interior: "ভিতর", exteriorNet: "বাহির (নেট)",
+      drumRate: "১৮ লি. ড্রাম রেট", galRate: "৩.৬৪ লি. গ্যালন রেট", tinRate: "০.৯১ লি. টিন রেট",
+      needed: "প্রয়োজন", lowest: "সবচেয়ে কম", save: "সাশ্রয়",
+      syncOk: "✅ গুগল শিটের সাথে লাইভ সিঙ্ক হয়েছে (ডিসেম্বর ২০২৬ এমআরপি)",
+      syncCache: "⚠️ অফলাইন মোড: সেভ করা শিটের তথ্য ব্যবহৃত হচ্ছে",
+      syncFallback: "✅ বিল্ট-ইন ডিসেম্বর ২০২৬ এমআরপি ও কভারেজ লোড হয়েছে",
+      waHeader: "*ডুলাক্স পেইন্ট এস্টিমেট (ডিসেম্বর ২০২৬ এমআরপি)*",
+      waFloor: "ফ্লোর", waGross: "মোট MRP", waDiscount: "ডিসকাউন্ট", waNet: "সর্বমোট খরচ",
+      waPrep: "*প্রস্তুত ও ডেভেলপমেন্ট:*", waRole: "সিনিয়র সেলস অফিসার, ডুলাক্স পেইন্ট"
+    }
+  };
 
   const FALLBACK_DB = {
     intSealers: {
@@ -468,12 +583,67 @@
   };
 
   let DB = JSON.parse(JSON.stringify(FALLBACK_DB));
+  let lang = localStorage.getItem("dulux_lang") || "en";
+  let syncState = "loading"; // "ok" | "cache" | "fallback"
   let scope = "both";
   let viewMode = "smart";
   let lastWhatsAppText = "";
 
   const fmtTk = n => "Tk " + Math.round(n).toLocaleString("en-IN");
   const fmtSft = (cost, area) => area > 0 ? `Tk ${(cost / area).toFixed(2)} / sft` : "—";
+
+  function applyLanguage() {
+    const t = I18N[lang];
+    document.documentElement.lang = lang;
+    const map = [
+      ["t_title", t.title], ["t_subtitle", t.subtitle],
+      ["t_sec1", t.sec1], ["t_badge1", t.badge1],
+      ["t_scopeLbl", t.scopeLbl], ["t_scopeBoth", t.scopeBoth], ["t_scopeInt", t.scopeInt], ["t_scopeExt", t.scopeExt],
+      ["t_unitsLbl", t.unitsLbl], ["t_sizeLbl", t.sizeLbl], ["t_floorsLbl", t.floorsLbl],
+      ["t_discLbl", t.discLbl], ["t_intMultLbl", t.intMultLbl],
+      ["t_extFactorLbl", t.extFactorLbl], ["t_extDeductLbl", t.extDeductLbl],
+      ["t_sec2", t.sec2], ["t_badge2", t.badge2],
+      ["t_intSealerLbl", t.intSealerLbl], ["t_puttyLbl", t.puttyLbl],
+      ["t_intPaintLbl", t.intPaintLbl], ["t_intBaseLbl", t.intBaseLbl],
+      ["t_sec3", t.sec3], ["t_badge3", t.badge3],
+      ["t_extSurfLbl", t.extSurfLbl], ["t_surfSmooth", t.surfSmooth], ["t_surfTextured", t.surfTextured],
+      ["t_extSealerLbl", t.extSealerLbl], ["t_extPaintLbl", t.extPaintLbl], ["t_extBaseLbl", t.extBaseLbl],
+      ["t_sec4", t.sec4], ["t_badge4", t.badge4],
+      ["t_enamelLbl", t.enamelLbl], ["t_aquaRoofLbl", t.aquaRoofLbl], ["t_aquaWallLbl", t.aquaWallLbl],
+      ["t_sec5", t.sec5], ["t_badge5", t.badge5],
+      ["t_modeSmart", t.modeSmart], ["t_modeDrum", t.modeDrum], ["t_modeGal", t.modeGal], ["t_modeLiter", t.modeLiter],
+      ["t_grossLbl", t.grossLbl], ["t_discRowLbl", t.discRowLbl],
+      ["t_avgSftLbl", t.avgSftLbl], ["t_netLbl", t.netLbl],
+      ["t_savTitle", t.savTitle], ["copyBtn", t.copyBtn],
+      ["t_devBy", t.devBy], ["t_devRole", t.devRole], ["t_waLbl", t.waLbl]
+    ];
+    map.forEach(([id, text]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    });
+
+    // Update "Skip" options inside dropdowns without losing current selection
+    const skipUpdates = [
+      ["intSealer", t.skipSealer],
+      ["puttySelect", t.skipPutty],
+      ["intPaint", t.skipMainPaint],
+      ["extSealer", t.skipSealer],
+      ["extPaint", t.skipTopcoat]
+    ];
+    skipUpdates.forEach(([id, text]) => {
+      const opt = document.querySelector(`#${id} option[value="none"]`);
+      if (opt) opt.textContent = text;
+    });
+
+    const statusEl = document.getElementById("syncStatus");
+    if (syncState === "ok") statusEl.textContent = t.syncOk;
+    else if (syncState === "cache") statusEl.textContent = t.syncCache;
+    else if (syncState === "fallback") statusEl.textContent = t.syncFallback;
+
+    document.querySelectorAll(".lang-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.lang === lang);
+    });
+  }
 
   function parseCSVLine(line) {
     const out = [];
@@ -554,7 +724,6 @@
     return nextDB;
   }
 
-  // Exact-value rate calculation for Drum / Gallon / Liter tabs; whole packs only for Smart Mix
   function packLiquid(liters, prices, mode) {
     if (liters <= 0) return { label: "0 L", cost: 0 };
 
@@ -584,7 +753,6 @@
       };
     }
 
-    // Smart Mix: real-world whole containers (Drum -> Gallon -> 0.91L -> 0.455L)
     let rem = liters;
     const d = prices.p18 > 0 ? Math.floor(rem / 18) : 0;
     rem -= d * 18;
@@ -642,25 +810,26 @@
   }
 
   function populateDropdowns() {
+    const t = I18N[lang];
     document.getElementById("intSealer").innerHTML =
-      `<option value="none">No / Skip Sealer</option>` +
+      `<option value="none">${t.skipSealer}</option>` +
       Object.entries(DB.intSealers).map(([k, v], idx) => `<option value="${k}" ${idx === 0 ? "selected" : ""}>${v.name}</option>`).join("");
 
     document.getElementById("puttySelect").innerHTML =
-      `<option value="none">No / Skip Putty</option>` +
+      `<option value="none">${t.skipPutty}</option>` +
       Object.entries(DB.putty).map(([k, v], idx) => `<option value="${k}" ${idx === 0 ? "selected" : ""}>${v.name}</option>`).join("");
 
     document.getElementById("intPaint").innerHTML =
-      `<option value="none">No / Skip Main Paint</option>` +
+      `<option value="none">${t.skipMainPaint}</option>` +
       Object.entries(DB.intPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
     if (DB.intPaints.dulux_promise_interior) document.getElementById("intPaint").value = "dulux_promise_interior";
 
     document.getElementById("extSealer").innerHTML =
-      `<option value="none">No / Skip Sealer</option>` +
+      `<option value="none">${t.skipSealer}</option>` +
       Object.entries(DB.extSealers).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
 
     document.getElementById("extPaint").innerHTML =
-      `<option value="none">No / Skip Topcoat</option>` +
+      `<option value="none">${t.skipTopcoat}</option>` +
       Object.entries(DB.extPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
     if (DB.extPaints.dulux_promise_exterior) document.getElementById("extPaint").value = "dulux_promise_exterior";
 
@@ -692,6 +861,7 @@
   }
 
   function calculate() {
+    const t = I18N[lang];
     const unitsPerFloor = parseFloat(document.getElementById("unitsPerFloor").value) || 1;
     const unitSize = parseFloat(document.getElementById("unitSize").value) || 0;
     const floors = parseFloat(document.getElementById("floors").value) || 0;
@@ -709,9 +879,9 @@
     const extGross = showExt ? floorArea * extFactor * floors : 0;
     const extArea = showExt ? extGross * (1 - extDeduct / 100) : 0;
 
-    const sParts = [`<b>Floor Area:</b> ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize})`];
-    if (showInt) sParts.push(`<b>Interior:</b> ${intArea.toLocaleString()} sft`);
-    if (showExt) sParts.push(`<b>Exterior Net:</b> ${extArea.toLocaleString()} sft`);
+    const sParts = [`<b>${t.floorArea}:</b> ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize})`];
+    if (showInt) sParts.push(`<b>${t.interior}:</b> ${intArea.toLocaleString()} sft`);
+    if (showExt) sParts.push(`<b>${t.exteriorNet}:</b> ${extArea.toLocaleString()} sft`);
     document.getElementById("areaSummary").innerHTML = sParts.join(" &nbsp;|&nbsp; ");
 
     const items = [];
@@ -729,20 +899,20 @@
       const sKey = document.getElementById("intSealer").value;
       if (sKey !== "none" && DB.intSealers[sKey]) {
         const so = DB.intSealers[sKey];
-        pushLiquidItem(so.name, `Interior • ${so.cov} sft/L`, so.remark, intArea / so.cov, so.prices, intArea);
+        pushLiquidItem(so.name, `${t.interior} • ${so.cov} sft/L`, so.remark, intArea / so.cov, so.prices, intArea);
       }
       const pKey = document.getElementById("puttySelect").value;
       if (pKey !== "none" && DB.putty[pKey]) {
         const po = DB.putty[pKey];
         const kg = intArea / po.cov;
         const p = packPutty(kg, po, viewMode);
-        items.push({ title: po.name, sub: `Interior • ${po.cov} sft/kg (${kg.toFixed(0)} kg)`, remark: po.remark, qty: p.label, cost: p.cost, area: intArea });
+        items.push({ title: po.name, sub: `${t.interior} • ${po.cov} sft/kg (${kg.toFixed(0)} kg)`, remark: po.remark, qty: p.label, cost: p.cost, area: intArea });
       }
       const iKey = document.getElementById("intPaint").value;
       const iBase = document.getElementById("intBase").value;
       if (iKey !== "none" && DB.intPaints[iKey] && DB.intPaints[iKey].bases[iBase]) {
         const io = DB.intPaints[iKey];
-        pushLiquidItem(`${io.name} (${iBase})`, `Interior • ${io.cov} sft/L (2 coats)`, io.remark, intArea / io.cov, io.bases[iBase], intArea);
+        pushLiquidItem(`${io.name} (${iBase})`, `${t.interior} • ${io.cov} sft/L (2 coats)`, io.remark, intArea / io.cov, io.bases[iBase], intArea);
       }
     }
 
@@ -752,14 +922,14 @@
       if (esKey !== "none" && DB.extSealers[esKey]) {
         const es = DB.extSealers[esKey];
         const cov = surf === "smooth" ? es.covSmooth : es.covTextured;
-        pushLiquidItem(es.name, `Exterior (${surf}) • ${cov} sft/L`, es.remark, extArea / cov, es.prices, extArea);
+        pushLiquidItem(es.name, `${t.exteriorNet} (${surf}) • ${cov} sft/L`, es.remark, extArea / cov, es.prices, extArea);
       }
       const eKey = document.getElementById("extPaint").value;
       const eBase = document.getElementById("extBase").value;
       if (eKey !== "none" && DB.extPaints[eKey] && DB.extPaints[eKey].bases[eBase]) {
         const ep = DB.extPaints[eKey];
         const cov = surf === "smooth" ? ep.covSmooth : ep.covTextured;
-        pushLiquidItem(`${ep.name} (${eBase})`, `Exterior (${surf}) • ${cov} sft/L (2 coats)`, ep.remark, extArea / cov, ep.bases[eBase], extArea);
+        pushLiquidItem(`${ep.name} (${eBase})`, `${t.exteriorNet} (${surf}) • ${cov} sft/L (2 coats)`, ep.remark, extArea / cov, ep.bases[eBase], extArea);
       }
     }
 
@@ -782,7 +952,7 @@
     let gross = 0;
     const listEl = document.getElementById("resultsList");
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">No products selected.</div>`;
+      listEl.innerHTML = `<div class="empty-state">${t.emptyState}</div>`;
     } else {
       listEl.innerHTML = items.map(it => {
         gross += it.cost;
@@ -803,7 +973,6 @@
       }).join("");
     }
 
-    // Build Same-Quantity Pack Comparison (Drum vs Gallon vs 0.91L)
     const savCard = document.getElementById("savingsCard");
     const savList = document.getElementById("savingsList");
     if (liquidComparisons.length === 0) {
@@ -815,10 +984,10 @@
         const cost18 = c.liters * rate18;
         const rows = [
           `<tr>
-            <td><b>18L Drum rate</b> (Tk ${rate18.toFixed(2)}/L)</td>
+            <td><b>${t.drumRate}</b> (Tk ${rate18.toFixed(2)}/L)</td>
             <td class="num">${fmtTk(cost18)}</td>
             <td class="num">${fmtSft(cost18, c.area)}</td>
-            <td class="num"><span class="sav-badge">LOWEST</span></td>
+            <td class="num"><span class="sav-badge">${t.lowest}</span></td>
           </tr>`
         ];
         if (c.prices.p364 > 0) {
@@ -826,10 +995,10 @@
           const cost364 = c.liters * rate364;
           const diff = cost364 - cost18;
           rows.push(`<tr>
-            <td>3.64L Gal rate (Tk ${rate364.toFixed(2)}/L)</td>
+            <td>${t.galRate} (Tk ${rate364.toFixed(2)}/L)</td>
             <td class="num">${fmtTk(cost364)}</td>
             <td class="num">${fmtSft(cost364, c.area)}</td>
-            <td class="num" style="color:#b45309;">Save ${fmtTk(diff)}</td>
+            <td class="num" style="color:#b45309;">${t.save} ${fmtTk(diff)}</td>
           </tr>`);
         }
         if (c.prices.p091 > 0) {
@@ -837,15 +1006,15 @@
           const cost091 = c.liters * rate091;
           const diff = cost091 - cost18;
           rows.push(`<tr>
-            <td>0.91L Tin rate (Tk ${rate091.toFixed(2)}/L)</td>
+            <td>${t.tinRate} (Tk ${rate091.toFixed(2)}/L)</td>
             <td class="num">${fmtTk(cost091)}</td>
             <td class="num">${fmtSft(cost091, c.area)}</td>
-            <td class="num" style="color:#b91c1c;">Save ${fmtTk(diff)}</td>
+            <td class="num" style="color:#b91c1c;">${t.save} ${fmtTk(diff)}</td>
           </tr>`);
         }
         return `
           <div class="sav-item">
-            <div class="sav-title">${c.title} — ${c.liters.toFixed(2)} L needed</div>
+            <div class="sav-title">${c.title} — ${c.liters.toFixed(2)} L ${t.needed}</div>
             <table class="sav-table">${rows.join("")}</table>
           </div>
         `;
@@ -863,20 +1032,20 @@
     document.getElementById("netTotal").textContent = fmtTk(net);
 
     lastWhatsAppText =
-      `*Dulux Paint Estimate (Dec 2026 MRP)*\n` +
-      `Floor: ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize}) × ${floors} floor(s)\n` +
+      `${t.waHeader}\n` +
+      `${t.waFloor}: ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize}) × ${floors}\n` +
       items.map(i => `• ${i.title}: ${i.qty} (${fmtTk(i.cost)} | ${fmtSft(i.cost, i.area)})`).join("\n") +
-      `\n\nGross MRP: ${fmtTk(gross)}\nDiscount (${discount}%): -${fmtTk(discAmt)}\n*Net Total: ${fmtTk(net)}* (${fmtSft(net, totalPaintableArea)})` +
+      `\n\n${t.waGross}: ${fmtTk(gross)}\n${t.waDiscount} (${discount}%): -${fmtTk(discAmt)}\n*${t.waNet}: ${fmtTk(net)}* (${fmtSft(net, totalPaintableArea)})` +
       `\n\n──────────────────\n` +
-      `*Prepared & Developed by:*\n` +
-      `Mehidi Hasan\n` +
-      `Senior Sales Officer, Dulux Paint\n` +
-      `WhatsApp: 01324732651`;
+      `${t.waPrep}\n` +
+      `${lang === "bn" ? "মেহেদী হাসান" : "Mehidi Hasan"}\n` +
+      `${t.waRole}\n` +
+      `${t.waLbl}: 01324732651`;
   }
 
   async function loadSheetDatabase() {
-    const statusEl = document.getElementById("syncStatus");
     populateDropdowns();
+    applyLanguage();
     applyScopeUI();
     calculate();
 
@@ -888,9 +1057,10 @@
       if (Object.keys(parsed.intPaints).length > 0) {
         localStorage.setItem("dulux_sheet_cache", text);
         DB = parsed;
+        syncState = "ok";
         populateDropdowns();
+        applyLanguage();
         calculate();
-        statusEl.textContent = "✅ Synced live with Google Sheet (Dec 2026 MRP)";
       } else {
         throw new Error("Empty sheet");
       }
@@ -900,15 +1070,26 @@
         const parsed = buildDBFromRows(parseCSV(cached));
         if (Object.keys(parsed.intPaints).length > 0) {
           DB = parsed;
+          syncState = "cache";
           populateDropdowns();
+          applyLanguage();
           calculate();
-          statusEl.textContent = "⚠️ Offline mode: using cached Sheet data";
           return;
         }
       }
-      statusEl.textContent = "✅ Loaded built-in Dec 2026 MRP & Portfolio coverages";
+      syncState = "fallback";
+      applyLanguage();
     }
   }
+
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      lang = btn.dataset.lang;
+      localStorage.setItem("dulux_lang", lang);
+      applyLanguage();
+      calculate();
+    });
+  });
 
   document.getElementById("intPaint").addEventListener("change", () => { updateBases(); calculate(); });
   document.getElementById("extPaint").addEventListener("change", () => { updateBases(); calculate(); });
@@ -935,8 +1116,8 @@
   document.getElementById("copyBtn").addEventListener("click", () => {
     navigator.clipboard.writeText(lastWhatsAppText).then(() => {
       const btn = document.getElementById("copyBtn");
-      btn.textContent = "✅ Copied! Paste in WhatsApp";
-      setTimeout(() => btn.textContent = "📋 Copy Full Estimate for WhatsApp", 2200);
+      btn.textContent = I18N[lang].copiedBtn;
+      setTimeout(() => btn.textContent = I18N[lang].copyBtn, 2200);
     });
   });
 
@@ -945,3 +1126,5 @@
 
 </body>
 </html>
+
+
