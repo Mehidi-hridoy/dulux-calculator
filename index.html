@@ -18,8 +18,7 @@
       --success-bg: #e6f7f5;
     }
 
-
-* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     header {
       background: linear-gradient(135deg, var(--dulux-blue), var(--dulux-dark));
@@ -109,6 +108,7 @@
     .r-remark { font-size: 11px; color: #003399; background: #eef4ff; display: inline-block; padding: 2px 6px; border-radius: 6px; margin-top: 4px; }
     .r-qty { font-size: 13px; font-weight: 700; color: var(--dulux-blue); text-align: right; }
     .r-cost { font-size: 12px; color: var(--success); font-weight: 700; text-align: right; margin-top: 2px; }
+    .r-sft { font-size: 11px; color: #475569; font-weight: 600; text-align: right; margin-top: 2px; }
     .total-box {
       background: var(--success-bg);
       border: 1px solid #99f6e4;
@@ -120,6 +120,41 @@
     .total-grand {
       display: flex; justify-content: space-between; font-size: 17px; font-weight: 800;
       color: var(--success); border-top: 1px dashed #5eead4; padding-top: 6px; margin-top: 6px;
+    }
+    .savings-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .savings-card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #92400e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sav-item {
+      border-top: 1px dashed #fcd34d;
+      padding-top: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .sav-item:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .sav-title { font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .sav-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .sav-table td { padding: 3px 0; }
+    .sav-table td.num { text-align: right; font-weight: 600; }
+    .sav-badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
     }
     .btn-whatsapp {
       width: 100%; padding: 13px; border: none; border-radius: 12px;
@@ -134,7 +169,7 @@
 
 <header>
   <h1>Dulux Paint & Cost Calculator</h1>
-  <p>Live Google Sheet Database • Dec 2026 MRP • Min Coverage</p>
+  <p>Live Google Sheet • Dec 2026 MRP • Drum → Gallon → Liter Savings</p>
   <div class="sync-status" id="syncStatus">Loading live product database...</div>
 </header>
 
@@ -185,7 +220,7 @@
 
   <!-- 2. Interior Setup -->
   <div class="card" id="interiorCard">
-    <h2>2. Interior Paint System <span class="badge">Min Coverage</span></h2>
+    <h2>2. Interior Paint System <span class="badge">Portfolio Min Cov.</span></h2>
     <div class="grid">
       <div>
         <label>Interior Sealer</label>
@@ -266,36 +301,207 @@
     <div class="total-box">
       <div class="total-line"><span>Gross Total (MRP)</span><span id="grossTotal">Tk 0</span></div>
       <div class="total-line"><span>Discount (<span id="discLbl">0</span>%)</span><span id="discTotal">- Tk 0</span></div>
+      <div class="total-line"><span>Avg. Cost per sft (Net / Total Area)</span><span id="avgPerSft">Tk 0.00 / sft</span></div>
       <div class="total-grand"><span>Net Estimated Total</span><span id="netTotal">Tk 0</span></div>
+    </div>
+
+    <!-- Same-Quantity Drum Savings Comparison -->
+    <div class="savings-card" id="savingsCard">
+      <h3>💡 Same-Quantity Pack Comparison (Why Drum Saves Money)</h3>
+      <div id="savingsList"></div>
     </div>
 
     <button type="button" class="btn-whatsapp" id="copyBtn">📋 Copy Full Estimate for WhatsApp</button>
   </div>
 
+  <div style="text-align:center; padding:14px 8px; font-size:12px; color:#5a677a;">
+    <strong>Developed by: Mehidi Hasan</strong><br />
+    Senior Sales Officer, Dulux Paint<br />
+    WhatsApp: <a href="https://wa.me/8801324732651" target="_blank" style="color:#003399; font-weight:700; text-decoration:none;">01324732651</a>
+  </div>
+
 </div>
 
 <script>
-  // Paste your Published Google Sheet CSV link here:
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pub?gid=304509683&single=true&output=csv";
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWxrZO-uZmsra8b8HdYGMsmdDrw0zcN7hLaLE0Xu3mUemh3QT3Ui_rW_tfnReYyc0gL_TAtnF/pub?gid=304509683&single=true&output=csv";
 
-
-  let DB = {
-    intSealers: {}, putty: {}, intPaints: {},
-    extSealers: {}, extPaints: {}, enamel: null, aquatech: null
+  const FALLBACK_DB = {
+    intSealers: {
+      dulux_wb_interior_sealer: {
+        name: "Dulux WB Interior Sealer", cov: 95,
+        prices: { p0455: 0, p091: 323.7, p364: 1186.9, p18: 5395 },
+        remark: "95–100 sft/L smooth / 85–90 sft/L textured (uses min 95 sft/L)"
+      }
+    },
+    putty: {
+      dulux_acrylic_wall_putty: {
+        name: "Dulux Acrylic Wall Putty", cov: 20, bag25: 2815, bag20: 0, bag5: 640,
+        remark: "20 sft/kg @ 200-micron • 25 kg bag covers 500 sft"
+      },
+      dulux_putty_20_kg_: {
+        name: "Dulux Putty (20 kg)", cov: 20, bag25: 0, bag20: 2090, bag5: 0,
+        remark: "20 sft/kg • 20 kg bag covers 400 sft"
+      },
+      universal_putty_20_kg_: {
+        name: "Universal Putty (20 kg)", cov: 20, bag25: 0, bag20: 1850, bag5: 0,
+        remark: "20 sft/kg • 20 kg bag covers 400 sft"
+      }
+    },
+    intPaints: {
+      dulux_vt_diamond_glo: {
+        name: "Dulux VT Diamond Glo", cov: 110, remark: "High Sheen • 8 yr durability • Surface Slip Tech",
+        bases: {
+          "White": { p0455: 0, p091: 1131.03, p364: 4121.55, p18: 19170 },
+          "90 Base": { p0455: 0, p091: 1044.3, p364: 3805.5, p18: 17700 },
+          "92 Base": { p0455: 0, p091: 1003, p364: 3655, p18: 17000 },
+          "94 Base": { p0455: 0, p091: 883.82, p364: 3220.7, p18: 14980 },
+          "96 Base": { p0455: 0, p091: 849.01, p364: 3093.85, p18: 14390 },
+          "97 Base": { p0455: 0, p091: 792.08, p364: 2886.38, p18: 13425 }
+        }
+      },
+      dulux_vt_pearl_glo: {
+        name: "Dulux VT Pearl Glo", cov: 110, remark: "Mid Sheen • Up to 7 yr • Anti-finger marking",
+        bases: {
+          "White": { p0455: 0, p091: 890, p364: 3150, p18: 12545 },
+          "84 Base": { p0455: 0, p091: 755, p364: 2635, p18: 0 },
+          "90 Base": { p0455: 0, p091: 890, p364: 3150, p18: 12360 },
+          "92 Base": { p0455: 0, p091: 890, p364: 3150, p18: 12360 },
+          "94 Base": { p0455: 0, p091: 0, p364: 0, p18: 10350 },
+          "95 Base": { p0455: 0, p091: 690, p364: 2350, p18: 9240 },
+          "96 Base": { p0455: 0, p091: 0, p364: 3300, p18: 13250 },
+          "97 Base": { p0455: 0, p091: 0, p364: 0, p18: 12700 }
+        }
+      },
+      dulux_super_cover: {
+        name: "Dulux Super Cover", cov: 120, remark: "Rich Matt • Silicon Tech • Anti-Bacterial",
+        bases: {
+          "White": { p0455: 0, p091: 486.75, p364: 1773.75, p18: 8250 },
+          "90 Base": { p0455: 0, p091: 460.2, p364: 1677, p18: 7800 },
+          "92 Base": { p0455: 0, p091: 451.35, p364: 1644.75, p18: 7650 },
+          "94 Base": { p0455: 0, p091: 365.8, p364: 1333, p18: 6200 },
+          "95 Base": { p0455: 0, p091: 407.1, p364: 1483.5, p18: 6900 },
+          "96 Base": { p0455: 0, p091: 517.43, p364: 1885.55, p18: 8770 },
+          "97 Base": { p0455: 0, p091: 567.58, p364: 2068.3, p18: 0 }
+        }
+      },
+      dulux_promise_interior: {
+        name: "Dulux Promise Interior", cov: 90, remark: "Rich Matt • 4 yr • Color Lock & Wipeable",
+        bases: {
+          "White": { p0455: 0, p091: 400.61, p364: 1459.85, p18: 6790 },
+          "90 Base": { p0455: 0, p091: 364.33, p364: 1327.63, p18: 6175 },
+          "92 Base": { p0455: 0, p091: 341.02, p364: 1242.7, p18: 5780 }
+        }
+      },
+      dulux_promise_smartchoice_interior: {
+        name: "Dulux Promise SmartChoice Interior", cov: 80, remark: "Matt • 1-2 yr • Anti-Chalking",
+        bases: {
+          "White": { p0455: 0, p091: 359.9, p364: 1311.5, p18: 6100 },
+          "90 Base": { p0455: 0, p091: 340.43, p364: 1240.55, p18: 5770 }
+        }
+      },
+      ici_duwel_distemper: {
+        name: "ICI Duwel Distemper", cov: 60, remark: "Economy Distemper • Editable field rate",
+        bases: {
+          "Standard": { p0455: 0, p091: 0, p364: 690, p18: 3280 }
+        }
+      }
+    },
+    extSealers: {
+      dulux_exterior_acrylic_sealer: {
+        name: "Dulux Exterior Acrylic Sealer", covSmooth: 95, covTextured: 85,
+        prices: { p0455: 0, p091: 360, p364: 1345, p18: 6210 },
+        remark: "95–100 sft/L smooth / 85–90 sft/L textured"
+      },
+      dulux_ws_prime_coat_acrylic_sealer: {
+        name: "Dulux WS Prime Coat Acrylic Sealer", covSmooth: 125, covTextured: 100,
+        prices: { p0455: 0, p091: 551.41, p364: 1595, p18: 7250 },
+        remark: "125–150 smooth / 100–125 textured • Anti-Alkali & Anti-Efflorescence"
+      }
+    },
+    extPaints: {
+      dulux_ws_max: {
+        name: "Dulux WS Max", covSmooth: 65, covTextured: 45, remark: "Super Sheen • 7 yr • Crackproof & SunReflect 5C cooler",
+        bases: {
+          "White": { p0455: 0, p091: 1152.45, p364: 4215.8, p18: 19700 },
+          "90 Base": { p0455: 0, p091: 1058.85, p364: 3873.4, p18: 18100 },
+          "92 Base": { p0455: 0, p091: 1058.85, p364: 3873.4, p18: 18100 },
+          "94 Base": { p0455: 0, p091: 966.42, p364: 3535.28, p18: 16520 },
+          "95 Base": { p0455: 0, p091: 866.97, p364: 3171.48, p18: 14820 },
+          "96 Base": { p0455: 0, p091: 0, p364: 2977.81, p18: 13915 },
+          "97 Base": { p0455: 0, p091: 0, p364: 2977.81, p18: 13915 },
+          "98 Base": { p0455: 0, p091: 1057.1, p364: 3866.98, p18: 18070 }
+        }
+      },
+      dulux_ws_protect: {
+        name: "Dulux WS Protect", covSmooth: 60, covTextured: 40, remark: "Mid Sheen • 4 yr • Fungal Proof & SunReflect",
+        bases: {
+          "White": { p0455: 0, p091: 796.5, p364: 2902.5, p18: 13500 },
+          "90 Base": { p0455: 0, p091: 706.23, p364: 2573.55, p18: 11970 },
+          "92 Base": { p0455: 0, p091: 633.07, p364: 2306.95, p18: 10730 },
+          "94 Base": { p0455: 0, p091: 535.13, p364: 1950.05, p18: 9070 },
+          "95 Base": { p0455: 0, p091: 524.51, p364: 1911.35, p18: 8890 },
+          "96 Base": { p0455: 0, p091: 541.03, p364: 1971.55, p18: 9170 },
+          "97 Base": { p0455: 0, p091: 476.13, p364: 1735.05, p18: 8070 },
+          "98 Base": { p0455: 0, p091: 659.62, p364: 2403.7, p18: 11180 }
+        }
+      },
+      dulux_promise_exterior: {
+        name: "Dulux Promise Exterior", covSmooth: 55, covTextured: 35, remark: "Matt • 4 yr • Marble Strong & Anti-Peel",
+        bases: {
+          "White": { p0455: 0, p091: 495, p364: 1815, p18: 8250 },
+          "90 Base": { p0455: 0, p091: 441, p364: 1617, p18: 7350 },
+          "92 Base": { p0455: 0, p091: 449.4, p364: 1647.8, p18: 7490 },
+          "94 Base": { p0455: 0, p091: 402, p364: 1474, p18: 6700 }
+        }
+      }
+    },
+    enamel: {
+      name: "Dulux Gloss Enamel", cov: 95,
+      prices: { p0455: 340, p091: 640, p364: 2315, p18: 11230 },
+      remark: "95–100 sft/L / 2 coats • Wood, Metal & Masonry"
+    },
+    aquatech: {
+      name: "Dulux Aquatech Damp Protect 2in1", covRoofPerCoat: 9, covWallPerCoat: 45,
+      prices: { p0455: 0, p091: 681.45, p364: 2541, p18: 11550 },
+      remark: "Damp Chemical • 3 coats Roof (9–11 sft/L/coat) | 2 coats Wall (45 sft/L/coat)"
+    }
   };
+
+  let DB = JSON.parse(JSON.stringify(FALLBACK_DB));
   let scope = "both";
   let viewMode = "smart";
   let lastWhatsAppText = "";
 
   const fmtTk = n => "Tk " + Math.round(n).toLocaleString("en-IN");
+  const fmtSft = (cost, area) => area > 0 ? `Tk ${(cost / area).toFixed(2)} / sft` : "—";
+
+  function parseCSVLine(line) {
+    const out = [];
+    let cur = "", inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
 
   function parseCSV(csvText) {
     const lines = csvText.trim().split(/\r?\n/);
-    const headers = lines[0].split(",").map(h => h.trim());
+    if (!lines.length) return [];
+    const headers = parseCSVLine(lines[0]);
     return lines.slice(1).map(line => {
-      const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+      const values = parseCSVLine(line);
       const obj = {};
-      headers.forEach((h, i) => obj[h] = (values[i] || "").replace(/^"|"$/g, "").trim());
+      headers.forEach((h, i) => obj[h] = (values[i] || "").trim());
       return obj;
     });
   }
@@ -348,33 +554,74 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWx
     return nextDB;
   }
 
+  // Exact-value rate calculation for Drum / Gallon / Liter tabs; whole packs only for Smart Mix
   function packLiquid(liters, prices, mode) {
     if (liters <= 0) return { label: "0 L", cost: 0 };
+
     if (mode === "drum") {
-      const d = Math.ceil(liters / 18);
-      return { label: `${d} Drum${d > 1 ? "s" : ""} (18L) • exact ${(liters/18).toFixed(2)}`, cost: d * (prices.p18 || prices.p364 * 5) };
+      const rate18 = prices.p18 > 0 ? prices.p18 / 18 : (prices.p364 / 3.64);
+      const exactDrums = liters / 18;
+      return {
+        label: `${exactDrums.toFixed(2)} Drum (18L rate • ${liters.toFixed(1)} L)`,
+        cost: liters * rate18
+      };
     }
+
     if (mode === "gallon") {
-      const g = Math.ceil(liters / 3.64);
-      return { label: `${g} Gallon${g > 1 ? "s" : ""} (3.64L) • exact ${(liters/3.64).toFixed(2)}`, cost: g * (prices.p364 || prices.p091 * 4) };
+      const rate364 = prices.p364 > 0 ? prices.p364 / 3.64 : (prices.p091 / 0.91);
+      const exactGals = liters / 3.64;
+      return {
+        label: `${exactGals.toFixed(2)} Gal (3.64L rate • ${liters.toFixed(1)} L)`,
+        cost: liters * rate364
+      };
     }
+
     if (mode === "liter") {
-      const unitPrice = prices.p18 > 0 ? prices.p18 / 18 : (prices.p364 > 0 ? prices.p364 / 3.64 : prices.p091 / 0.91);
-      return { label: `${liters.toFixed(1)} L`, cost: liters * unitPrice };
+      const unitPrice = prices.p091 > 0 ? prices.p091 / 0.91 : (prices.p364 > 0 ? prices.p364 / 3.64 : prices.p18 / 18);
+      return {
+        label: `${liters.toFixed(1)} L (0.91L rate)`,
+        cost: liters * unitPrice
+      };
     }
+
+    // Smart Mix: real-world whole containers (Drum -> Gallon -> 0.91L -> 0.455L)
     let rem = liters;
-    const d = prices.p18 > 0 ? Math.floor(rem / 18) : 0; rem -= d * 18;
-    let g = prices.p364 > 0 ? Math.floor(rem / 3.64) : 0; rem -= g * 3.64;
-    let l091 = 0;
-    if (prices.p091 > 0) {
-      l091 = Math.ceil(rem / 0.91);
-      if (l091 >= 4 && prices.p364 > 0) { g += 1; l091 = 0; }
-    } else if (rem > 0.05 && prices.p364 > 0) { g += 1; }
+    const d = prices.p18 > 0 ? Math.floor(rem / 18) : 0;
+    rem -= d * 18;
+
+    let g = prices.p364 > 0 ? Math.floor(rem / 3.64) : 0;
+    rem -= g * 3.64;
+
+    let l091 = prices.p091 > 0 ? Math.floor(rem / 0.91) : 0;
+    rem -= l091 * 0.91;
+
+    let l0455 = 0;
+    if (rem > 0.02) {
+      if (prices.p0455 > 0 && rem <= 0.455) {
+        l0455 = 1;
+      } else if (prices.p091 > 0) {
+        l091 += 1;
+      } else if (prices.p364 > 0) {
+        g += 1;
+      }
+    }
+
+    if (l091 >= 4 && prices.p364 > 0) {
+      g += Math.floor(l091 / 4);
+      l091 = l091 % 4;
+    }
+    if (g >= 5 && prices.p18 > 0) {
+      d += Math.floor(g / 5);
+      g = g % 5;
+    }
+
     const parts = [];
-    if (d > 0) parts.push(`${d}D`);
-    if (g > 0) parts.push(`${g}G`);
+    if (d > 0) parts.push(`${d} Drum${d > 1 ? "s" : ""} (18L)`);
+    if (g > 0) parts.push(`${g} Gal (3.64L)`);
     if (l091 > 0) parts.push(`${l091}×0.91L`);
-    const cost = d * prices.p18 + g * prices.p364 + l091 * prices.p091;
+    if (l0455 > 0) parts.push(`${l0455}×0.455L`);
+
+    const cost = d * prices.p18 + g * prices.p364 + l091 * prices.p091 + l0455 * prices.p0455;
     return { label: parts.join(" + ") || "1×0.91L", cost };
   }
 
@@ -397,7 +644,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWx
   function populateDropdowns() {
     document.getElementById("intSealer").innerHTML =
       `<option value="none">No / Skip Sealer</option>` +
-      Object.entries(DB.intSealers).map(([k, v]) => `<option value="${k}" selected>${v.name}</option>`).join("");
+      Object.entries(DB.intSealers).map(([k, v], idx) => `<option value="${k}" ${idx === 0 ? "selected" : ""}>${v.name}</option>`).join("");
 
     document.getElementById("puttySelect").innerHTML =
       `<option value="none">No / Skip Putty</option>` +
@@ -415,7 +662,7 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWx
     document.getElementById("extPaint").innerHTML =
       `<option value="none">No / Skip Topcoat</option>` +
       Object.entries(DB.extPaints).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
-    if (DB.extPaints.dulux_ws_protect) document.getElementById("extPaint").value = "dulux_ws_protect";
+    if (DB.extPaints.dulux_promise_exterior) document.getElementById("extPaint").value = "dulux_promise_exterior";
 
     updateBases();
   }
@@ -468,27 +715,34 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWx
     document.getElementById("areaSummary").innerHTML = sParts.join(" &nbsp;|&nbsp; ");
 
     const items = [];
+    const liquidComparisons = [];
+
+    function pushLiquidItem(title, sub, remark, liters, prices, area) {
+      const p = packLiquid(liters, prices, viewMode);
+      items.push({ title, sub, remark, qty: p.label, cost: p.cost, area });
+      if (liters > 0 && prices.p18 > 0 && (prices.p364 > 0 || prices.p091 > 0)) {
+        liquidComparisons.push({ title, liters, prices, area });
+      }
+    }
 
     if (showInt && intArea > 0) {
       const sKey = document.getElementById("intSealer").value;
       if (sKey !== "none" && DB.intSealers[sKey]) {
         const so = DB.intSealers[sKey];
-        const p = packLiquid(intArea / so.cov, so.prices, viewMode);
-        items.push({ title: so.name, sub: `Interior • ${so.cov} sft/L`, remark: so.remark, qty: p.label, cost: p.cost });
+        pushLiquidItem(so.name, `Interior • ${so.cov} sft/L`, so.remark, intArea / so.cov, so.prices, intArea);
       }
       const pKey = document.getElementById("puttySelect").value;
       if (pKey !== "none" && DB.putty[pKey]) {
         const po = DB.putty[pKey];
         const kg = intArea / po.cov;
         const p = packPutty(kg, po, viewMode);
-        items.push({ title: po.name, sub: `Interior • ${po.cov} sft/kg (${kg.toFixed(0)} kg)`, remark: po.remark, qty: p.label, cost: p.cost });
+        items.push({ title: po.name, sub: `Interior • ${po.cov} sft/kg (${kg.toFixed(0)} kg)`, remark: po.remark, qty: p.label, cost: p.cost, area: intArea });
       }
       const iKey = document.getElementById("intPaint").value;
       const iBase = document.getElementById("intBase").value;
       if (iKey !== "none" && DB.intPaints[iKey] && DB.intPaints[iKey].bases[iBase]) {
         const io = DB.intPaints[iKey];
-        const p = packLiquid(intArea / io.cov, io.bases[iBase], viewMode);
-        items.push({ title: `${io.name} (${iBase})`, sub: `Interior • ${io.cov} sft/L (2 coats)`, remark: io.remark, qty: p.label, cost: p.cost });
+        pushLiquidItem(`${io.name} (${iBase})`, `Interior • ${io.cov} sft/L (2 coats)`, io.remark, intArea / io.cov, io.bases[iBase], intArea);
       }
     }
 
@@ -498,43 +752,37 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWx
       if (esKey !== "none" && DB.extSealers[esKey]) {
         const es = DB.extSealers[esKey];
         const cov = surf === "smooth" ? es.covSmooth : es.covTextured;
-        const p = packLiquid(extArea / cov, es.prices, viewMode);
-        items.push({ title: es.name, sub: `Exterior (${surf}) • ${cov} sft/L`, remark: es.remark, qty: p.label, cost: p.cost });
+        pushLiquidItem(es.name, `Exterior (${surf}) • ${cov} sft/L`, es.remark, extArea / cov, es.prices, extArea);
       }
       const eKey = document.getElementById("extPaint").value;
       const eBase = document.getElementById("extBase").value;
       if (eKey !== "none" && DB.extPaints[eKey] && DB.extPaints[eKey].bases[eBase]) {
         const ep = DB.extPaints[eKey];
         const cov = surf === "smooth" ? ep.covSmooth : ep.covTextured;
-        const p = packLiquid(extArea / cov, ep.bases[eBase], viewMode);
-        items.push({ title: `${ep.name} (${eBase})`, sub: `Exterior (${surf}) • ${cov} sft/L (2 coats)`, remark: ep.remark, qty: p.label, cost: p.cost });
+        pushLiquidItem(`${ep.name} (${eBase})`, `Exterior (${surf}) • ${cov} sft/L (2 coats)`, ep.remark, extArea / cov, ep.bases[eBase], extArea);
       }
     }
 
     const enamelArea = parseFloat(document.getElementById("enamelArea").value) || 0;
     if (enamelArea > 0 && DB.enamel) {
-      const p = packLiquid(enamelArea / DB.enamel.cov, DB.enamel.prices, viewMode);
-      items.push({ title: DB.enamel.name, sub: `Wood/Metal • ${DB.enamel.cov} sft/L (2 coats)`, remark: DB.enamel.remark, qty: p.label, cost: p.cost });
+      pushLiquidItem(DB.enamel.name, `Wood/Metal • ${DB.enamel.cov} sft/L (2 coats)`, DB.enamel.remark, enamelArea / DB.enamel.cov, DB.enamel.prices, enamelArea);
     }
 
-    // Aquatech Damp Chemical: 3 coats for Roof, 2 coats for Wall
     const roofArea = parseFloat(document.getElementById("aquaRoofArea").value) || 0;
     if (roofArea > 0 && DB.aquatech) {
       const L = (roofArea / DB.aquatech.covRoofPerCoat) * 3;
-      const p = packLiquid(L, DB.aquatech.prices, viewMode);
-      items.push({ title: `${DB.aquatech.name} (Roof)`, sub: `3 Coats • ${DB.aquatech.covRoofPerCoat} sft/L/coat`, remark: DB.aquatech.remark, qty: p.label, cost: p.cost });
+      pushLiquidItem(`${DB.aquatech.name} (Roof)`, `3 Coats • ${DB.aquatech.covRoofPerCoat} sft/L/coat`, DB.aquatech.remark, L, DB.aquatech.prices, roofArea);
     }
     const wallArea = parseFloat(document.getElementById("aquaWallArea").value) || 0;
     if (wallArea > 0 && DB.aquatech) {
       const L = (wallArea / DB.aquatech.covWallPerCoat) * 2;
-      const p = packLiquid(L, DB.aquatech.prices, viewMode);
-      items.push({ title: `${DB.aquatech.name} (Wall)`, sub: `2 Coats • ${DB.aquatech.covWallPerCoat} sft/L/coat`, remark: DB.aquatech.remark, qty: p.label, cost: p.cost });
+      pushLiquidItem(`${DB.aquatech.name} (Wall)`, `2 Coats • ${DB.aquatech.covWallPerCoat} sft/L/coat`, DB.aquatech.remark, L, DB.aquatech.prices, wallArea);
     }
 
     let gross = 0;
     const listEl = document.getElementById("resultsList");
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="empty-state">No products selected or Sheet URL not configured yet.</div>`;
+      listEl.innerHTML = `<div class="empty-state">No products selected.</div>`;
     } else {
       listEl.innerHTML = items.map(it => {
         gross += it.cost;
@@ -548,46 +796,118 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSV5BEpWx
             <div>
               <div class="r-qty">${it.qty}</div>
               <div class="r-cost">${fmtTk(it.cost)}</div>
+              <div class="r-sft">${fmtSft(it.cost, it.area)}</div>
             </div>
           </div>
         `;
       }).join("");
     }
 
+    // Build Same-Quantity Pack Comparison (Drum vs Gallon vs 0.91L)
+    const savCard = document.getElementById("savingsCard");
+    const savList = document.getElementById("savingsList");
+    if (liquidComparisons.length === 0) {
+      savCard.classList.add("hidden");
+    } else {
+      savCard.classList.remove("hidden");
+      savList.innerHTML = liquidComparisons.map(c => {
+        const rate18 = c.prices.p18 / 18;
+        const cost18 = c.liters * rate18;
+        const rows = [
+          `<tr>
+            <td><b>18L Drum rate</b> (Tk ${rate18.toFixed(2)}/L)</td>
+            <td class="num">${fmtTk(cost18)}</td>
+            <td class="num">${fmtSft(cost18, c.area)}</td>
+            <td class="num"><span class="sav-badge">LOWEST</span></td>
+          </tr>`
+        ];
+        if (c.prices.p364 > 0) {
+          const rate364 = c.prices.p364 / 3.64;
+          const cost364 = c.liters * rate364;
+          const diff = cost364 - cost18;
+          rows.push(`<tr>
+            <td>3.64L Gal rate (Tk ${rate364.toFixed(2)}/L)</td>
+            <td class="num">${fmtTk(cost364)}</td>
+            <td class="num">${fmtSft(cost364, c.area)}</td>
+            <td class="num" style="color:#b45309;">Save ${fmtTk(diff)}</td>
+          </tr>`);
+        }
+        if (c.prices.p091 > 0) {
+          const rate091 = c.prices.p091 / 0.91;
+          const cost091 = c.liters * rate091;
+          const diff = cost091 - cost18;
+          rows.push(`<tr>
+            <td>0.91L Tin rate (Tk ${rate091.toFixed(2)}/L)</td>
+            <td class="num">${fmtTk(cost091)}</td>
+            <td class="num">${fmtSft(cost091, c.area)}</td>
+            <td class="num" style="color:#b91c1c;">Save ${fmtTk(diff)}</td>
+          </tr>`);
+        }
+        return `
+          <div class="sav-item">
+            <div class="sav-title">${c.title} — ${c.liters.toFixed(2)} L needed</div>
+            <table class="sav-table">${rows.join("")}</table>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const totalPaintableArea = intArea + extArea + enamelArea + roofArea + wallArea;
     const discAmt = gross * (discount / 100);
     const net = gross - discAmt;
+
     document.getElementById("grossTotal").textContent = fmtTk(gross);
     document.getElementById("discLbl").textContent = discount;
     document.getElementById("discTotal").textContent = "- " + fmtTk(discAmt);
+    document.getElementById("avgPerSft").textContent = fmtSft(net, totalPaintableArea);
     document.getElementById("netTotal").textContent = fmtTk(net);
 
     lastWhatsAppText =
-      `*Dulux Paint Estimate (Live MRP)*\n` +
+      `*Dulux Paint Estimate (Dec 2026 MRP)*\n` +
       `Floor: ${floorArea.toLocaleString()} sft (${unitsPerFloor} × ${unitSize}) × ${floors} floor(s)\n` +
-      items.map(i => `• ${i.title}: ${i.qty} (${fmtTk(i.cost)})`).join("\n") +
-      `\n\nGross MRP: ${fmtTk(gross)}\nDiscount (${discount}%): -${fmtTk(discAmt)}\n*Net Total: ${fmtTk(net)}*`;
+      items.map(i => `• ${i.title}: ${i.qty} (${fmtTk(i.cost)} | ${fmtSft(i.cost, i.area)})`).join("\n") +
+      `\n\nGross MRP: ${fmtTk(gross)}\nDiscount (${discount}%): -${fmtTk(discAmt)}\n*Net Total: ${fmtTk(net)}* (${fmtSft(net, totalPaintableArea)})` +
+      `\n\n──────────────────\n` +
+      `*Prepared & Developed by:*\n` +
+      `Mehidi Hasan\n` +
+      `Senior Sales Officer, Dulux Paint\n` +
+      `WhatsApp: 01324732651`;
   }
 
   async function loadSheetDatabase() {
     const statusEl = document.getElementById("syncStatus");
-    try {
-      const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`);
-      const text = await res.text();
-      localStorage.setItem("dulux_sheet_cache", text);
-      DB = buildDBFromRows(parseCSV(text));
-      statusEl.textContent = "✅ Synced live with Google Sheet";
-    } catch (err) {
-      const cached = localStorage.getItem("dulux_sheet_cache");
-      if (cached) {
-        DB = buildDBFromRows(parseCSV(cached));
-        statusEl.textContent = "⚠️ Offline mode: using cached Sheet data";
-      } else {
-        statusEl.textContent = "⚠️ Paste your published Google Sheet CSV URL in SHEET_CSV_URL";
-      }
-    }
     populateDropdowns();
     applyScopeUI();
     calculate();
+
+    try {
+      const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`);
+      if (!res.ok) throw new Error("Network error");
+      const text = await res.text();
+      const parsed = buildDBFromRows(parseCSV(text));
+      if (Object.keys(parsed.intPaints).length > 0) {
+        localStorage.setItem("dulux_sheet_cache", text);
+        DB = parsed;
+        populateDropdowns();
+        calculate();
+        statusEl.textContent = "✅ Synced live with Google Sheet (Dec 2026 MRP)";
+      } else {
+        throw new Error("Empty sheet");
+      }
+    } catch (err) {
+      const cached = localStorage.getItem("dulux_sheet_cache");
+      if (cached) {
+        const parsed = buildDBFromRows(parseCSV(cached));
+        if (Object.keys(parsed.intPaints).length > 0) {
+          DB = parsed;
+          populateDropdowns();
+          calculate();
+          statusEl.textContent = "⚠️ Offline mode: using cached Sheet data";
+          return;
+        }
+      }
+      statusEl.textContent = "✅ Loaded built-in Dec 2026 MRP & Portfolio coverages";
+    }
   }
 
   document.getElementById("intPaint").addEventListener("change", () => { updateBases(); calculate(); });
